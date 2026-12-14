@@ -1,6 +1,6 @@
 // Validates required environment variables at startup so the server
 // fails fast with a clear message instead of breaking at runtime.
-const required = ["MONGO_URI", "JWT_SECRET", "STRIPE_SECRET_KEY"];
+const required = ["MONGO_URI", "JWT_SECRET", "STRIPE_SECRET_KEY", "LKR_PER_USD"];
 
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length > 0) {
@@ -14,7 +14,14 @@ if (process.env.JWT_SECRET.length < 32) {
   process.exit(1);
 }
 
+const lkrPerUsd = Number(process.env.LKR_PER_USD);
+if (!Number.isFinite(lkrPerUsd) || lkrPerUsd <= 0) {
+  console.error("LKR_PER_USD must be a positive number, e.g. LKR_PER_USD=300");
+  process.exit(1);
+}
+
 export const env = {
+  LKR_PER_USD: lkrPerUsd,
   MONGO_URI: process.env.MONGO_URI,
   JWT_SECRET: process.env.JWT_SECRET,
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,

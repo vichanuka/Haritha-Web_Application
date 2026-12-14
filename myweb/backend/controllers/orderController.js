@@ -1,7 +1,10 @@
+import mongoose from "mongoose";
 import orderModel from "../models/orderModel.js";
 import userModel from '../models/userModel.js'
+import plantModel from "../models/plantModel.js";
 import Stripe from "stripe"
 import { env } from "../config/env.js"
+import { DELIVERY_FEE_LKR, STRIPE_MIN_USD_CENTS, lkrToUsdCents } from "../utils/currency.js";
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY)
 
@@ -13,23 +16,50 @@ const placeOrder = async(req,res)=>{
     const frontend_url = env.FRONTEND_URL;
 
     try {
-        const newOrder = new orderModel({
-            userId:req.body.userId,
-            items:req.body.items,
-            amount:req.body.amount,
-            address:req.body.address
-        })
-        await newOrder.save();
-        await userModel.findByIdAndUpdate(req.body.userId,{cartData:{}})
+        // 1. Read only the plant ids and quantities from the request.
+        //    Prices sent by the browser are ignored: they could be edited.
+        const requested = Array.isArray(req.body.items) ? req.body.items : [];
+        if (requested.length === 0) {
+            return res.json({success:false,message:"Your cart is empty"});
+        }
+        for (const item of requested) {
+            if (!mongoose.isValidObjectId(item._id) || !Number.isInteger(item.quantity)
+                || item.quantity < 1 || item.quantity > 100) {
+                return res.json({success:false,message:"Invalid cart item"});
+            }
+        }
 
-        const line_items = req.body.items.map((item)=>({
+        // 2. Look up the real LKR prices in the database.
+        const plants = await plantModel.find({ _id: { $in: requested.map((i) => i._id) } });
+        const plantsById = new Map(plants.map((p) => [p._id.toString(), p]));
+        const orderItems = [];
+        for (const item of requested) {
+            const plant = plantsById.get(String(item._id));
+            if (!plant) {
+                return res.json({success:false,message:"Some items in your cart are no longer available"});
+            }
+            orderItems.push({
+                _id: plant._id,
+                name: plant.name,
+                image: plant.image,
+                price: plant.price,          // LKR
+                quantity: item.quantity
+            });
+        }
+
+        // 3. Calculate the total in LKR on the server.
+        const subtotal = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+        const amount = subtotal + DELIVERY_FEE_LKR;
+
+        // 4. Convert each line to USD cents for Stripe.
+        const line_items = orderItems.map((item)=>({
             price_data:{
                 currency:"usd",
                 product_data:{
-                    name:item.name
+                    name:item.name,
+                    description:`Rs ${item.price} each`
                 },
-                
-                unit_amount:item.price*100
+                unit_amount:lkrToUsdCents(item.price)
             },
             quantity:item.quantity
         }))
@@ -38,12 +68,30 @@ const placeOrder = async(req,res)=>{
             price_data:{
                 currency:"usd",
                 product_data:{
-                    name:"Delivery Charges"
+                    name:"Delivery Charges",
+                    description:`Rs ${DELIVERY_FEE_LKR}`
                 },
-                unit_amount:150*100
+                unit_amount:lkrToUsdCents(DELIVERY_FEE_LKR)
             },
             quantity:1
         })
+
+        const chargedUsdCents = line_items.reduce(
+            (sum, l) => sum + l.price_data.unit_amount * l.quantity, 0);
+        if (chargedUsdCents < STRIPE_MIN_USD_CENTS) {
+            return res.json({success:false,message:"Order total is below the minimum payment amount"});
+        }
+
+        const newOrder = new orderModel({
+            userId:req.body.userId,
+            items:orderItems,
+            amount,                                  // LKR, calculated above
+            address:req.body.address,
+            exchangeRate: env.LKR_PER_USD,           // LKR per 1 USD used for this order
+            chargedUsd: chargedUsdCents / 100        // what Stripe charges
+        })
+        await newOrder.save();
+        await userModel.findByIdAndUpdate(req.body.userId,{cartData:{}})
 
 
         const session = await stripe.checkout.sessions.create({

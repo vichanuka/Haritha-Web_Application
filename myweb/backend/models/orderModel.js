@@ -7,7 +7,9 @@ const orderSchema = new mongoose.Schema({
     address:{type:Object,required:true},
     status:{type:String,default:"Order Processing"},
     date:{type:Date,default:Date.now()},
-    payment:{type:Boolean,default:false}
+    payment:{type:Boolean,default:false},
+    exchangeRate:{type:Number},   // LKR per 1 USD at the time of the order
+    chargedUsd:{type:Number}      // amount charged through Stripe, in USD
 })
 
 const orderModel = mongoose.models.order || mongoose.model("order",orderSchema);
