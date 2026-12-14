@@ -36,7 +36,10 @@ const StoreContextProvider = (props) => {
         for (const item in cartItems) {
             if (cartItems[item] > 0) {
                 let itemInfo = plant_list.find((product) => product._id === item);
-                totalAmount += itemInfo.price * cartItems[item];
+                // Skip items whose product no longer exists (e.g. removed by the admin)
+                if (itemInfo) {
+                    totalAmount += itemInfo.price * cartItems[item];
+                }
             }
         }
         return totalAmount;
@@ -47,7 +50,15 @@ const StoreContextProvider = (props) => {
     }
     const loadCartData = async(token)=>{
         const response = await axios.post(url+"/api/cart/get",{},{headers:{token}});
-        setCartItems(response.data.cartData);
+        if (response.data.success) {
+            setCartItems(response.data.cartData || {});
+        } else {
+            // Saved token is no longer valid (expired, secret changed, or user deleted):
+            // log out locally instead of leaving the cart undefined.
+            localStorage.removeItem("token");
+            setToken("");
+            setCartItems({});
+        }
     }
 
 

@@ -1,0 +1,226 @@
+[
+  {
+    "name": "Mango",
+    "image": "plant_1.png",
+    "price": 120,
+    "description": "Popular tropical fruit known for its sweet taste.",
+    "category": "Fruit Plants(Local)"
+  },
+  {
+    "name": "Guava",
+    "image": "plant_2.png",
+    "price": 45,
+    "description": "A nutritious fruit with a unique flavor and aroma.",
+    "category": "Fruit Plants(Local)"
+  },
+  {
+    "name": "Grapes",
+    "image": "plant_3.png",
+    "price": 75,
+    "description": "Small, juicy fruits grown in clusters, rich in vitamins.",
+    "category": "Fruit Plants(Local)"
+  },
+  {
+    "name": "Pomegranate",
+    "image": "plant_4.png",
+    "price": 200,
+    "description": "Fruit with ruby-red seeds, known for its sweet-tart flavor.",
+    "category": "Fruit Plants(Local)"
+  },
+  {
+    "name": "Gotukola",
+    "image": "plant_5.png",
+    "price": 25,
+    "description": "Leafy green herb used widely in traditional medicine.",
+    "category": "Vegetable Plants(Local)"
+  },
+  {
+    "name": "Bitter Gourd",
+    "image": "plant_6.png",
+    "price": 12,
+    "description": "Green, bumpy vegetable with a distinct bitter taste.",
+    "category": "Vegetable Plants(Local)"
+  },
+  {
+    "name": "Pumpkin",
+    "image": "plant_7.png",
+    "price": 20,
+    "description": "Bright orange vegetable used in various dishes.",
+    "category": "Vegetable Plants(Local)"
+  },
+  {
+    "name": "Murunga (Drumstick)",
+    "image": "plant_8.png",
+    "price": 15,
+    "description": "Long green pods rich in vitamins, used in curries.",
+    "category": "Vegetable Plants(Local)"
+  },
+  {
+    "name": "Kohomba (Neem)",
+    "image": "plant_9.png",
+    "price": 14,
+    "description": "Medicinal plant known for its antibacterial properties",
+    "category": "Herb Plants(Local)"
+  },
+  {
+    "name": "Asamodagam (Coriander)",
+    "image": "plant_10.png",
+    "price": 22,
+    "description": "Fragrant herb used as a spice in many local dishes.",
+    "category": "Herb Plants(Local)"
+  },
+  {
+    "name": "Venivel",
+    "image": "plant_11.png",
+    "price": 45,
+    "description": "Traditional herb used for skincare and reducing fever.",
+    "category": "Herb Plants(Local)"
+  },
+  {
+    "name": "Inguru (Ginger)",
+    "image": "plant_12.png",
+    "price": 45,
+    "description": "Spicy root used in cooking and traditional medicine.",
+    "category": "Herb Plants(Local)"
+  },
+  {
+    "name": "Araliya (Frangipani)",
+    "image": "plant_13.png",
+    "price": 120,
+    "description": "Popular tropical flower known for its fragrance.",
+    "category": "Flowering Plants"
+  },
+  {
+    "name": "Rose",
+    "image": "plant_14.png",
+    "price": 200,
+    "description": "Classic ornamental flower known for its beauty and fragrance.",
+    "category": "Flowering Plants"
+  },
+  {
+    "name": "Sunflower",
+    "image": "plant_15.png",
+    "price": 160,
+    "description": "Bright yellow flower known for following the sun.",
+    "category": "Flowering Plants"
+  },
+  {
+    "name": "Orchid",
+    "image": "plant_16.png",
+    "price": 110,
+    "description": "Exotic and elegant flowers known for their unique shapes.",
+    "category": "Flowering Plants"
+  },
+  {
+    "name": "Areca Palm",
+    "image": "plant_17.png",
+    "price": 180,
+    "description": "Elegant indoor palm with feathery, arching leaves.",
+    "category": "Ornamental Plants"
+  },
+  {
+    "name": "Snake Plant",
+    "image": "plant_18.png",
+    "price": 170,
+    "description": "Hardy plant with upright, sword-like leaves.",
+    "category": "Ornamental Plants"
+  },
+  {
+    "name": "Money Plant",
+    "image": "plant_19.png",
+    "price": 250,
+    "description": "Popular indoor plant symbolizing prosperity.",
+    "category": "Ornamental Plants"
+  },
+  {
+    "name": "Croton",
+    "image": "plant_20.png",
+    "price": 120,
+    "description": "Brightly colored foliage with red, yellow, and green hues.",
+    "category": "Ornamental Plants"
+  },
+  {
+    "name": "Chili Seed",
+    "image": "plant_21.png",
+    "price": 80,
+    "description": "Seeds of local chili peppers used for planting and spice.",
+    "category": "Seedlings and Seeds"
+  },
+  {
+    "name": "Tomato Seedlings",
+    "image": "plant_22.png",
+    "price": 95,
+    "description": "Popular for home gardening and fresh salads.",
+    "category": "Seedlings and Seeds"
+  },
+  {
+    "name": "Paddy Seeds",
+    "image": "plant_23.png",
+    "price": 120,
+    "description": "Staple crop for rice production in Sri Lanka.",
+    "category": "Seedlings and Seeds"
+  },
+  {
+    "name": "Kurakkan Seeds",
+    "image": "plant_24.png",
+    "price": 130,
+    "description": "Traditional millet seed, rich in nutrients and drought-resistant.",
+    "category": "Seedlings and Seeds"
+  },
+  {
+    "name": "Peppermint",
+    "image": "plant_25.png",
+    "price": 30,
+    "description": "Commonly used for digestive health and to relieve headaches.",
+    "category": "Medicinal Plants"
+  },
+  {
+    "name": "Lavender",
+    "image": "plant_26.png",
+    "price": 180,
+    "description": "Widely used in aromatherapy for relaxation and anxiety relief.",
+    "category": "Medicinal Plants"
+  },
+  {
+    "name": "Gotukola",
+    "image": "plant_27.png",
+    "price": 18,
+    "description": "Medicinal herb used for brain health and healing.",
+    "category": "Medicinal Plants"
+  },
+  {
+    "name": "Aloe Vera",
+    "image": "plant_28.png",
+    "price": 160,
+    "description": "Succulent plant used to treat skin ailments naturally.",
+    "category": "Medicinal Plants"
+  },
+  {
+    "name": "Nil Manel",
+    "image": "plant_29.png",
+    "price": 40,
+    "description": "Water lily native to Sri Lanka's freshwater ponds.",
+    "category": "Aquatic Plants"
+  },
+  {
+    "name": "Lotus",
+    "image": "plant_30.png",
+    "price": 40,
+    "description": "Sacred aquatic flower with cultural and religious importance.",
+    "category": "Aquatic Plants"
+  },
+  {
+    "name": "Water Hyacinth",
+    "image": "plant_31.png",
+    "price": 45,
+    "description": "Floating aquatic plant often seen in lakes and ponds.",
+    "category": "Aquatic Plants"
+  },
+  {
+    "name": "Duckweed",
+    "image": "plant_32.png",
+    "price": 30,
+    "description": "Tiny floating plants found on still water surfaces.",
+    "category": "Aquatic Plants"
+  }
+]
