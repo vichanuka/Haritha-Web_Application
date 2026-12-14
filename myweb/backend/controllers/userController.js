@@ -2,6 +2,7 @@
 import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
 import validator from "validator"
+import { env } from "../config/env.js"
 
 
 //login user
@@ -24,7 +25,7 @@ res.json ({success:false,message:"Error"})
     }
 }
 const createToken=(id)=>{
-    return jwt.sign({id},process.env.JWT_SECRET)
+    return jwt.sign({id},env.JWT_SECRET)
 }
 //register user
 const registerUser = async(req,res)=>{

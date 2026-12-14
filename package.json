@@ -1,0 +1,21 @@
+{
+  "name": "plant-shop",
+  "private": true,
+  "description": "Plant shop: customer storefront, admin panel and API",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix myweb/backend && npm install --prefix myweb/frontend && npm install --prefix myweb/admin",
+    "dev:api": "npm run dev --prefix myweb/backend",
+    "dev:web": "npm run dev --prefix myweb/frontend",
+    "dev:admin": "npm run dev --prefix myweb/admin",
+    "lint": "npm run lint --prefix myweb/backend && npm run lint --prefix myweb/frontend && npm run lint --prefix myweb/admin",
+    "build": "npm run build --prefix myweb/frontend && npm run build --prefix myweb/admin",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

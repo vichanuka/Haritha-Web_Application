@@ -1,15 +1,16 @@
 import orderModel from "../models/orderModel.js";
 import userModel from '../models/userModel.js'
 import Stripe from "stripe"
+import { env } from "../config/env.js"
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+const stripe = new Stripe(env.STRIPE_SECRET_KEY)
 
 
 //placing user order from frontend
 const placeOrder = async(req,res)=>{
     
 
-    const frontend_url = process.env.FRONTEND_URL || "http://localhost:5173";
+    const frontend_url = env.FRONTEND_URL;
 
     try {
         const newOrder = new orderModel({
@@ -73,7 +74,7 @@ const verifyOrder = async (req,res) => {
             res.json({success:false,message:"Not Paid"})
         }
     } catch (error) {
-        console.log("Error");
+        console.log(error);
         res.json({success:false,message:"Error"})
     }
 }
@@ -94,7 +95,7 @@ const listOrders = async(req,res) =>{
         const orders = await orderModel.find({});
         res.json({success:true,data:orders})
     } catch (error) {
-        console.log("error");
+        console.log(error);
         res.json({success:false,message:"Error"})
     }
 }

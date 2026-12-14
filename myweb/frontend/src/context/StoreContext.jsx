@@ -7,7 +7,7 @@ export const StoreContext= createContext(null)
 const StoreContextProvider = (props) => {
 
     const [cartItems, setCartItems] = useState({});
-    const url="http://localhost:4000"
+    const url = import.meta.env.VITE_API_URL || "http://localhost:4000"
     const [token,setToken] = useState("");
     const[plant_list,setPlantList]=useState([])
 

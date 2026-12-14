@@ -9,10 +9,10 @@ const PlantDisplay = ({category}) => {
     <div className='plant-display' id='plant-display'>
         <h2>Top Plants near you</h2>
       <div className="plant-display-list">
-        {plant_list.map((item,index)=>{
+        {plant_list.map((item)=>{
           if (category === "All" || category === item.category){
                         return (
-                        <PlantItem key={index} id={item._id} name={item.name} description={item.description} price={item.price} image={item.image} />
+                        <PlantItem key={item._id} id={item._id} name={item.name} description={item.description} price={item.price} image={item.image} />
 
                         );
 
