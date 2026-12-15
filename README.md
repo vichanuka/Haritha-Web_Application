@@ -26,8 +26,21 @@ cp myweb/frontend/.env.example myweb/frontend/.env
 cp myweb/admin/.env.example    myweb/admin/.env
 ```
 
-The API refuses to start if `MONGO_URI`, `JWT_SECRET` or `STRIPE_SECRET_KEY` is missing,
+The API refuses to start if `MONGO_URI`, `JWT_SECRET`, `STRIPE_SECRET_KEY` or `LKR_PER_USD` is missing,
 or if `JWT_SECRET` is shorter than 32 characters.
+
+```bash
+# 3. Load the 32 starter plants (only if the database has no plants yet)
+npm run seed --prefix myweb/backend
+```
+
+### Creating an admin
+
+The admin panel only accepts accounts with the `admin` role:
+
+1. Register an account in the storefront.
+2. Promote it: `npm run make-admin --prefix myweb/backend -- you@example.com`
+3. Sign in to the admin panel with that account.
 
 ## Running locally
 
@@ -44,6 +57,7 @@ npm run dev:admin   # admin panel
 | Command | Does |
 |---|---|
 | `npm run lint` | ESLint on all three apps |
+| `npm test` | Backend tests (in-memory MongoDB, Stripe mocked; first run downloads MongoDB) |
 | `npm run build` | Production build of both frontends |
 | `npm run format:check` / `npm run format` | Check / apply Prettier formatting |
 
@@ -51,5 +65,17 @@ npm run dev:admin   # admin panel
 
 - Uploaded product images are saved to `myweb/backend/uploads/` and are **not** stored in git.
 - Never commit `.env` files. Only the `.env.example` files are tracked.
-- **Not production-ready yet:** admin routes are unauthenticated and payment confirmation is
-  not verified server-side. Use Stripe test mode only until these are fixed.
+## How login works
+
+- **Access token:** a 15-minute JWT, kept in browser memory and sent as `Authorization: Bearer <token>`.
+- **Refresh token:** a random 30-day token in an `httpOnly` cookie, rotated on every use and stored
+  only as a hash. The storefront (`haritha_rt`) and admin panel (`haritha_admin_rt`) use separate cookies.
+- Admin routes (adding/removing plants, listing orders, changing order status) require the `admin` role.
+- Login and registration are rate-limited (20 attempts per 15 minutes per IP).
+- In production, if the frontend and API are on **different domains**, set `COOKIE_SAMESITE=none`
+  (requires HTTPS) and list the frontend URLs in `CORS_ORIGINS`.
+
+## Known limitations
+
+- **Payment confirmation is not verified server-side yet:** `/api/order/verify` trusts the redirect URL.
+  Use Stripe test mode only until a Stripe webhook replaces it.
