@@ -3,13 +3,13 @@ import React, { useContext, useState } from 'react'
 import './LoginPopup.css'
 import { assets } from '../../assets/assets'
 import { StoreContext } from '../../context/StoreContext'
-import axios from "axios"
+import api from "../../lib/api"
 
 
 
 const LoginPopup = ({ setShowLogin }) => {
 
-const{url,setToken}= useContext(StoreContext)
+const{login}= useContext(StoreContext)
 
 
     const [currState,setCurrState] = useState("Login");
@@ -24,21 +24,19 @@ const{url,setToken}= useContext(StoreContext)
     }
     const onLogin= async (event)=>{
           event.preventDefault()
-          let newUrl =url;
-          if (currState ==="Login"){
-            newUrl+="/api/user/login"
-          }
-          else{
-            newUrl+= "/api/user/register"
-          }
-          const response = await axios.post(newUrl,data);
-          if (response.data.success){
-                  setToken(response.data.token);
-                  localStorage.setItem("token",response.data.token);
-                  setShowLogin(false)
-          }
-          else{
-            alert(response.data.message)
+          const path = currState === "Login" ? "/api/user/login" : "/api/user/register";
+          const body = currState === "Login" ? { email: data.email, password: data.password } : data;
+          try {
+            const response = await api.post(path, body);
+            if (response.data.success){
+                    await login(response.data.token, response.data.user);
+                    setShowLogin(false)
+            }
+            else{
+              alert(response.data.message)
+            }
+          } catch {
+            alert("Could not reach the server. Please try again.")
           }
     }
      

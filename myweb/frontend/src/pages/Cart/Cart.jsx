@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
 import './Cart.css'
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext, DELIVERY_FEE } from '../../context/StoreContext';
 import { Navigate, useNavigate } from 'react-router-dom';
 const Cart = () => {
 
@@ -53,12 +53,12 @@ const navigate = useNavigate();
             <hr/>
             <div className="cart-total-details"> 
                 <p>Delivery Fee</p>
-                <p>Rs{getTotalCartAmount()===0?0:150}</p>
+                <p>Rs{getTotalCartAmount()===0?0:DELIVERY_FEE}</p>
             </div>
             <hr/>
             <div className="cart-total-details">
               <p>Total</p>
-              <p>Rs{getTotalCartAmount()==0?0:getTotalCartAmount()+150}</p>
+              <p>Rs{getTotalCartAmount()===0?0:getTotalCartAmount()+DELIVERY_FEE}</p>
             </div>
             
           </div>

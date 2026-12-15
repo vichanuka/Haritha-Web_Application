@@ -1,10 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react'
 import './PlaceOrder.css'
-import { StoreContext } from '../../context/StoreContext'
-import axios from 'axios'
+import { StoreContext, DELIVERY_FEE } from '../../context/StoreContext'
+import api from '../../lib/api'
 import { useNavigate } from 'react-router-dom'
 const PlaceOrder = () => {
-const{getTotalCartAmount,token,plant_list,cartItems,url} = useContext (StoreContext)
+const{getTotalCartAmount,token,authReady,plant_list,cartItems} = useContext (StoreContext)
+const [submitting, setSubmitting] = useState(false)
 
   const [data,setData] = useState({
     firstName:"",
@@ -25,43 +26,40 @@ const onChangeHandler = (event)=>{
 }
 const placeOrder = async (event)=>{
     event.preventDefault();
-    let orderItems = [];
-    plant_list.map((item)=>{
-      if (cartItems[item._id]>0) {
-        let itemInfo = item;
-        itemInfo["quantity"] = cartItems[item._id];
-        orderItems.push(itemInfo);
+    if (submitting) return;
+    // Send only which plants and how many: the server looks up the prices.
+    const orderItems = plant_list
+      .filter((item) => cartItems[item._id] > 0)
+      .map((item) => ({ _id: item._id, quantity: cartItems[item._id] }));
+    setSubmitting(true);
+    try {
+      const response = await api.post("/api/order/place", { address: data, items: orderItems });
+      if (response.data.success) {
+        window.location.replace(response.data.success_url);
+        return;
       }
-    })
-   let orderData = {
-    address:data,
-    items:orderItems,
-    amount:getTotalCartAmount()+150,
-   }
-   let response = await axios.post(url+"/api/order/place",orderData,{headers:{token}});
-   if (response.data.success) {
-    //const {session_url}= response.data;
-   // window.location.replace(session_url);
-   window.location.replace(response.data.success_url);
-
-   }
-   else{
-  alert("Error")
-}
+      alert(response.data.message || "Could not place the order");
+    } catch {
+      alert("Could not reach the server. Please try again.");
+    }
+    setSubmitting(false);
 }
 const navigate = useNavigate ();
 
 
 
 useEffect(()=>{
+    // Wait until we know whether the visitor is logged in (e.g. after a page refresh)
+    if (!authReady) return;
     if (!token) {
-      navigate('/cart')  
+      navigate('/cart')
       alert("Sign Up to Proceed");
     }
     else if(getTotalCartAmount()===0){
       navigate('/cart')
     }
-},[token])
+// eslint-disable-next-line react-hooks/exhaustive-deps
+},[token, authReady])
 
 
   return (
@@ -95,16 +93,16 @@ useEffect(()=>{
             <hr/>
             <div className="cart-total-details"> 
                 <p>Delivery Fee</p>
-                <p>Rs{getTotalCartAmount()===0?0:150}</p>
+                <p>Rs{getTotalCartAmount()===0?0:DELIVERY_FEE}</p>
             </div>
             <hr/>
             <div className="cart-total-details">
               <p>Total</p>
-              <p>Rs{getTotalCartAmount()==0?0:getTotalCartAmount()+150}</p>
+              <p>Rs{getTotalCartAmount()===0?0:getTotalCartAmount()+DELIVERY_FEE}</p>
             </div>
             
           </div>
-          <button  type='submit'  >PROCEED TO PAYMENT</button>
+          <button type='submit' disabled={submitting}>{submitting ? "PLEASE WAIT..." : "PROCEED TO PAYMENT"}</button>
         </div>
 
       </div>

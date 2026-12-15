@@ -1,19 +1,19 @@
 import React, { useContext, useEffect, useState } from 'react'
 import './MyOrders.css'
 import { StoreContext } from '../../context/StoreContext';
-import axios from 'axios';
+import api from '../../lib/api';
 import { assets } from '../../assets/assets';
 
 
 const MyOrders = () => {
     
 
-    const {url,token} = useContext(StoreContext);
+    const {token} = useContext(StoreContext);
     const [data,setData] = useState([]);
 
     const fetchOrders = async () => {
-        const response = await axios.post(url+"/api/order/userorders",{},{headers:{token}});
-        setData(response.data.data);
+        const response = await api.post("/api/order/userorders");
+        if (response.data.success) setData(response.data.data);
       
     }
 
@@ -21,16 +21,15 @@ const MyOrders = () => {
         if (token) {
             fetchOrders();
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     },[token])
 
   return (
     <div className='my-orders'> 
     <h2>My Orders</h2>
     <div className="container">
-        {data.map((order,index)=>{
+        {data.map((order)=>{
             return(
-                <div key={index} className='my-orders-order'>
+                <div key={order._id} className='my-orders-order'>
                     <img src={assets.parcel_icon} alt="" />
                     <p>{order.items.map((item,index)=>{
                         if (index===order.items.length-1) {

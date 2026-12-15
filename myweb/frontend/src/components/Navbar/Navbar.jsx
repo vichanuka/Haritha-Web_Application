@@ -6,13 +6,12 @@ import { StoreContext } from '../../context/StoreContext';
 
 const Navbar = ({setShowLogin}) => {
        const [menu,setMenu] = useState("menu");
-       const {getTotalCartAmount,token,setToken}= useContext(StoreContext);
+       const {getTotalCartAmount,token,logout:endSession}= useContext(StoreContext);
        const navigate = useNavigate();
 
 
-const logout =()=>{
-localStorage.removeItem("token");
-setToken("");
+const logout = async ()=>{
+await endSession();
 navigate("/")
 }
 

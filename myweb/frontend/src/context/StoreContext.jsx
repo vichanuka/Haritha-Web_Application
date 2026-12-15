@@ -1,33 +1,32 @@
-import axios from "axios";
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useCallback } from "react";
+import api, { API_URL, refreshSession, setAccessToken, setSessionExpiredHandler } from "../lib/api";
 // eslint-disable-next-line react-refresh/only-export-components
 export const StoreContext= createContext(null)
 
+export const DELIVERY_FEE = 150; // Rs, must match the API (utils/currency.js)
 
 const StoreContextProvider = (props) => {
 
     const [cartItems, setCartItems] = useState({});
-    const url = import.meta.env.VITE_API_URL || "http://localhost:4000"
+    const url = API_URL
+    // Access token (kept in memory only). Empty when logged out.
     const [token,setToken] = useState("");
+    const [user, setUser] = useState(null);
+    // false until we know whether the visitor is logged in (avoids redirecting too early)
+    const [authReady, setAuthReady] = useState(false);
     const[plant_list,setPlantList]=useState([])
 
-        const addToCart = async(itemId) => {
-        if (!cartItems[itemId]) {
-            setCartItems((prev) => ({ ...prev, [itemId]: 1 }))
-        }
-        else {
-            setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }))
-
-        }
+    const addToCart = async(itemId) => {
+        setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }))
         if (token) {
-            await axios.post(url+"/api/cart/add",{itemId},{headers:{token}})
+            await api.post("/api/cart/add",{itemId})
         }
-
     }
+
     const removeFromCart = async (itemId) => {
-        setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
+        setCartItems((prev) => ({ ...prev, [itemId]: Math.max((prev[itemId] || 0) - 1, 0) }));
         if (token) {
-            await axios.post(url+"/api/cart/remove",{itemId},{headers:{token}})
+            await api.post("/api/cart/remove",{itemId})
         }
     }
 
@@ -44,34 +43,59 @@ const StoreContextProvider = (props) => {
         }
         return totalAmount;
     }
-    const fetchPlantList =async()=>{
-          const response = await axios.get(url+"/api/plant/list");
-          setPlantList(response.data.data)
-    }
-    const loadCartData = async(token)=>{
-        const response = await axios.post(url+"/api/cart/get",{},{headers:{token}});
-        if (response.data.success) {
-            setCartItems(response.data.cartData || {});
-        } else {
-            // Saved token is no longer valid (expired, secret changed, or user deleted):
-            // log out locally instead of leaving the cart undefined.
-            localStorage.removeItem("token");
-            setToken("");
-            setCartItems({});
-        }
+
+    const fetchPlantList = async () => {
+        const response = await api.get("/api/plant/list");
+        if (response.data.success) setPlantList(response.data.data)
     }
 
+    const loadCartData = async () => {
+        const response = await api.post("/api/cart/get");
+        setCartItems(response.data.success ? response.data.cartData || {} : {});
+    }
+
+    const clearSession = useCallback(() => {
+        setAccessToken("");
+        setToken("");
+        setUser(null);
+        setCartItems({});
+    }, []);
+
+    // Called after a successful login or registration
+    const login = async (newToken, newUser) => {
+        setAccessToken(newToken);
+        setToken(newToken);
+        setUser(newUser);
+        await loadCartData();
+    }
+
+    const logout = async () => {
+        await api.post("/api/user/logout").catch(() => {});
+        clearSession();
+    }
 
     useEffect(()=>{
-         
-      async function loadData (){
-         await fetchPlantList();
-            if (localStorage.getItem("token")){ 
-             setToken(localStorage.getItem("token"));
-             await loadCartData(localStorage.getItem("token"));
-          }
-      }
-      loadData();
+        // If a refresh fails later (session expired), log out locally.
+        setSessionExpiredHandler(clearSession);
+
+        async function loadData (){
+            try {
+                await fetchPlantList();
+                // The refresh cookie (if any) tells us whether the visitor is logged in.
+                const session = await refreshSession();
+                if (session) {
+                    setToken(session.token);
+                    setUser(session.user);
+                    await loadCartData();
+                }
+            } catch (error) {
+                console.error("Could not load data", error);
+            } finally {
+                setAuthReady(true);
+            }
+        }
+        loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     },[])
 
 
@@ -84,7 +108,10 @@ const StoreContextProvider = (props) => {
         getTotalCartAmount,
         url,
         token,
-        setToken
+        user,
+        authReady,
+        login,
+        logout,
     }
     return (
         <StoreContext.Provider value={contextValue}>
