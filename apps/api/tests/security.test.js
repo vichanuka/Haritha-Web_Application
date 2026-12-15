@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import app from "../app.js";
+import app from "../src/app.js";
 
 describe("security basics", () => {
   it("sends security headers and hides the framework", async () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import app from "../app.js";
-import userModel from "../models/userModel.js";
+import app from "../src/app.js";
+import userModel from "../src/models/userModel.js";
 import { loginAs, bearer, createPlant } from "./helpers.js";
 
 const cartOf = async (userId) => (await userModel.findById(userId).lean()).cartData;

@@ -11,8 +11,8 @@ vi.mock("stripe", () => ({
   },
 }));
 
-const { default: app } = await import("../app.js");
-const { default: orderModel } = await import("../models/orderModel.js");
+const { default: app } = await import("../src/app.js");
+const { default: orderModel } = await import("../src/models/orderModel.js");
 const { loginAs, bearer, createPlant, address } = await import("./helpers.js");
 
 beforeEach(() => createSession.mockClear());

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import app from "../app.js";
-import userModel from "../models/userModel.js";
+import app from "../src/app.js";
+import userModel from "../src/models/userModel.js";
 import { createUser, loginAs, bearer, PASSWORD } from "./helpers.js";
 
 const cookieNames = (res) => (res.headers["set-cookie"] || []).map((c) => c.split("=")[0]);

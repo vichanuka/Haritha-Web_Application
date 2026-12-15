@@ -1,0 +1,9 @@
+{
+  "extends": "@haritha/config/tsconfig.node.json",
+  "compilerOptions": {
+    // JavaScript files are allowed while the API is converted module by module
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": ["src", "tests", "seed", "scripts", "*.config.ts"]
+}

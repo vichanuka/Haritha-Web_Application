@@ -1,8 +1,8 @@
 import bcrypt from "bcrypt";
 import request from "supertest";
-import app from "../app.js";
-import userModel from "../models/userModel.js";
-import plantModel from "../models/plantModel.js";
+import app from "../src/app.js";
+import userModel from "../src/models/userModel.js";
+import plantModel from "../src/models/plantModel.js";
 
 export const PASSWORD = "correct-horse-battery";
 

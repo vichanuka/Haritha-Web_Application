@@ -9,7 +9,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import mongoose from "mongoose";
-import plantModel from "../models/plantModel.js";
+import plantModel from "../src/models/plantModel.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const imagesDir = path.join(here, "images");

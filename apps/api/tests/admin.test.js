@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import app from "../app.js";
-import orderModel from "../models/orderModel.js";
-import plantModel from "../models/plantModel.js";
+import app from "../src/app.js";
+import orderModel from "../src/models/orderModel.js";
+import plantModel from "../src/models/plantModel.js";
 import { loginAs, bearer, createPlant, address } from "./helpers.js";
 
 // Admin-only endpoints and what each kind of caller gets

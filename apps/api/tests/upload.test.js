@@ -2,8 +2,8 @@ import { describe, it, expect, afterEach } from "vitest";
 import fs from "fs";
 import path from "path";
 import request from "supertest";
-import app from "../app.js";
-import plantModel from "../models/plantModel.js";
+import app from "../src/app.js";
+import plantModel from "../src/models/plantModel.js";
 import { loginAs, bearer } from "./helpers.js";
 
 // A real 1x1 PNG
