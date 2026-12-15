@@ -1,0 +1,96 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import request from "supertest";
+
+// Stripe is replaced by a fake: tests never call the real service.
+const createSession = vi.fn(async () => ({ url: "https://checkout.stripe.test/session" }));
+vi.mock("stripe", () => ({
+  default: class {
+    constructor() {
+      this.checkout = { sessions: { create: createSession } };
+    }
+  },
+}));
+
+const { default: app } = await import("../app.js");
+const { default: orderModel } = await import("../models/orderModel.js");
+const { loginAs, bearer, createPlant, address } = await import("./helpers.js");
+
+beforeEach(() => createSession.mockClear());
+
+describe("place order", () => {
+  it("uses database prices, not the prices sent by the browser", async () => {
+    const { token, user } = await loginAs();
+    const mango = await createPlant({ name: "Mango", price: 120 });
+    const guava = await createPlant({ name: "Guava", price: 45 });
+
+    const res = await request(app)
+      .post("/api/order/place")
+      .set(bearer(token))
+      .send({
+        address,
+        amount: 1,
+        items: [
+          { _id: mango._id.toString(), quantity: 2, price: 1 },
+          { _id: guava._id.toString(), quantity: 1, price: 1 },
+        ],
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.success_url).toBe("https://checkout.stripe.test/session");
+
+    const order = await orderModel.findOne({ userId: user._id.toString() });
+    expect(order.amount).toBe(2 * 120 + 45 + 150); // Rs 435
+    expect(order.items.map((i) => i.price)).toEqual([120, 45]);
+    expect(order.exchangeRate).toBe(300);
+    expect(order.chargedUsd).toBe(1.45);
+
+    const lines = createSession.mock.calls[0][0].line_items;
+    expect(lines.map((l) => [l.price_data.currency, l.price_data.unit_amount, l.quantity])).toEqual([
+      ["usd", 40, 2],
+      ["usd", 15, 1],
+      ["usd", 50, 1],
+    ]);
+  });
+
+  it("gives each order its own date", async () => {
+    const { token } = await loginAs();
+    const plant = await createPlant();
+    const body = { address, items: [{ _id: plant._id.toString(), quantity: 1 }] };
+    await request(app).post("/api/order/place").set(bearer(token)).send(body);
+    await new Promise((r) => setTimeout(r, 20));
+    await request(app).post("/api/order/place").set(bearer(token)).send(body);
+    const [a, b] = await orderModel.find().sort({ _id: 1 });
+    expect(b.date.getTime()).toBeGreaterThan(a.date.getTime());
+  });
+
+  it("validates the request", async () => {
+    const { token } = await loginAs();
+    const plant = await createPlant();
+    const empty = await request(app).post("/api/order/place").set(bearer(token)).send({ address, items: [] });
+    expect(empty.status).toBe(400);
+    const noAddress = await request(app)
+      .post("/api/order/place").set(bearer(token))
+      .send({ items: [{ _id: plant._id.toString(), quantity: 1 }] });
+    expect(noAddress.status).toBe(400);
+    const badQty = await request(app)
+      .post("/api/order/place").set(bearer(token))
+      .send({ address, items: [{ _id: plant._id.toString(), quantity: 0 }] });
+    expect(badQty.status).toBe(400);
+    const gone = await request(app)
+      .post("/api/order/place").set(bearer(token))
+      .send({ address, items: [{ _id: "0".repeat(24), quantity: 1 }] });
+    expect(gone.status).toBe(400);
+    expect(createSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("my orders", () => {
+  it("returns only the caller's own orders", async () => {
+    const alice = await loginAs();
+    const bob = await loginAs();
+    await orderModel.create({ userId: alice.user._id.toString(), items: [], amount: 1, address });
+    await orderModel.create({ userId: bob.user._id.toString(), items: [], amount: 2, address });
+    const res = await request(app).post("/api/order/userorders").set(bearer(alice.token));
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((o) => o.amount)).toEqual([1]);
+  });
+});

@@ -1,0 +1,48 @@
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import app from "../app.js";
+import userModel from "../models/userModel.js";
+import { loginAs, bearer, createPlant } from "./helpers.js";
+
+const cartOf = async (userId) => (await userModel.findById(userId).lean()).cartData;
+
+describe("cart", () => {
+  it("counts every click when many adds arrive at once", async () => {
+    const { token, user } = await loginAs();
+    const plant = await createPlant();
+    const itemId = plant._id.toString();
+    await Promise.all(
+      Array.from({ length: 5 }, () => request(app).post("/api/cart/add").set(bearer(token)).send({ itemId })),
+    );
+    expect((await cartOf(user._id))[itemId]).toBe(5);
+  });
+
+  it("decrements and removes the entry at zero", async () => {
+    const { token, user } = await loginAs();
+    const plant = await createPlant();
+    const itemId = plant._id.toString();
+    await request(app).post("/api/cart/add").set(bearer(token)).send({ itemId });
+    await request(app).post("/api/cart/remove").set(bearer(token)).send({ itemId });
+    expect(await cartOf(user._id)).toEqual({});
+    // removing again does not go negative
+    await request(app).post("/api/cart/remove").set(bearer(token)).send({ itemId });
+    expect(await cartOf(user._id)).toEqual({});
+  });
+
+  it("rejects unknown plants and invalid ids", async () => {
+    const { token } = await loginAs();
+    const unknown = await request(app).post("/api/cart/add").set(bearer(token)).send({ itemId: "0".repeat(24) });
+    expect(unknown.status).toBe(404);
+    const invalid = await request(app).post("/api/cart/add").set(bearer(token)).send({ itemId: "__proto__" });
+    expect(invalid.status).toBe(400);
+  });
+
+  it("returns the cart", async () => {
+    const { token } = await loginAs();
+    const plant = await createPlant();
+    await request(app).post("/api/cart/add").set(bearer(token)).send({ itemId: plant._id.toString() });
+    const res = await request(app).post("/api/cart/get").set(bearer(token));
+    expect(res.status).toBe(200);
+    expect(res.body.cartData).toEqual({ [plant._id.toString()]: 1 });
+  });
+});

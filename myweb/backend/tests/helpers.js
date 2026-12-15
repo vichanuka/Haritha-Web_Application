@@ -1,0 +1,53 @@
+import bcrypt from "bcrypt";
+import request from "supertest";
+import app from "../app.js";
+import userModel from "../models/userModel.js";
+import plantModel from "../models/plantModel.js";
+
+export const PASSWORD = "correct-horse-battery";
+
+export const createUser = async ({ role = "customer", email } = {}) => {
+  const user = await userModel.create({
+    name: role === "admin" ? "Admin" : "Customer",
+    email: email || `${role}-${Math.random().toString(36).slice(2)}@example.com`,
+    password: await bcrypt.hash(PASSWORD, 4),
+    role,
+  });
+  return user;
+};
+
+// Logs in and returns { token, agent } (the agent keeps the refresh cookie).
+export const loginAs = async (role = "customer") => {
+  const user = await createUser({ role });
+  const agent = request.agent(app);
+  const res = await agent
+    .post("/api/user/login")
+    .set("X-Client", role === "admin" ? "admin" : "web")
+    .send({ email: user.email, password: PASSWORD });
+  if (res.status !== 200) throw new Error(`login failed: ${res.status} ${res.body.message}`);
+  return { user, token: res.body.token, agent };
+};
+
+export const bearer = (token) => ({ Authorization: `Bearer ${token}` });
+
+export const createPlant = (overrides = {}) =>
+  plantModel.create({
+    name: "Mango",
+    description: "Sweet tropical fruit",
+    price: 120,
+    image: "seed-plant_1.png",
+    category: "Fruit Plants(Local)",
+    ...overrides,
+  });
+
+export const address = {
+  firstName: "Test",
+  lastName: "User",
+  email: "test@example.com",
+  street: "1 Main St",
+  city: "Colombo",
+  state: "Western",
+  zipcode: "00100",
+  country: "Sri Lanka",
+  phone: "+94 77 000 0000",
+};
