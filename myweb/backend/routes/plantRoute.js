@@ -1,28 +1,14 @@
 import express from "express"
-import { addPlant , listPlant,removePlant } from "../controllers/plantController.js"
-import multer from "multer"
+import { addPlant, listPlant, removePlant } from "../controllers/plantController.js"
+import authMiddleware, { requireAdmin } from "../middleware/auth.js";
+import { uploadImage, verifyImage } from "../middleware/upload.js";
+import { validate } from "../middleware/validate.js";
+import { addPlantSchema, removePlantSchema } from "../validation/schemas.js";
 
 const plantRouter = express.Router();
 
-
-//Image Storage Engine
-
-const Storage = multer.diskStorage({
-    destination:"uploads",
-    filename:(req,file,cb)=>{
-        return cb(null,`${Date.now()}${file.originalname}`)
-
-    }
-})
-const upload = multer({storage:Storage})
-
-plantRouter.post("/add",upload.single("image"),addPlant)
-plantRouter.get("/list",listPlant)
-plantRouter.post("/remove",removePlant);
-
-
-
-
-
+plantRouter.post("/add", authMiddleware, requireAdmin, uploadImage, verifyImage, validate(addPlantSchema), addPlant)
+plantRouter.get("/list", listPlant)
+plantRouter.post("/remove", authMiddleware, requireAdmin, validate(removePlantSchema), removePlant);
 
 export default plantRouter;
