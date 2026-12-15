@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import orderModel from "../models/orderModel.js";
 import userModel from '../models/userModel.js'
 import plantModel from "../models/plantModel.js";
@@ -16,18 +15,9 @@ const placeOrder = async(req,res)=>{
     const frontend_url = env.FRONTEND_URL;
 
     try {
-        // 1. Read only the plant ids and quantities from the request.
-        //    Prices sent by the browser are ignored: they could be edited.
-        const requested = Array.isArray(req.body.items) ? req.body.items : [];
-        if (requested.length === 0) {
-            return res.json({success:false,message:"Your cart is empty"});
-        }
-        for (const item of requested) {
-            if (!mongoose.isValidObjectId(item._id) || !Number.isInteger(item.quantity)
-                || item.quantity < 1 || item.quantity > 100) {
-                return res.json({success:false,message:"Invalid cart item"});
-            }
-        }
+        // 1. The body was checked by placeOrderSchema: only plant ids and
+        //    quantities are kept. Prices sent by the browser are dropped.
+        const requested = req.body.items;
 
         // 2. Look up the real LKR prices in the database.
         const plants = await plantModel.find({ _id: { $in: requested.map((i) => i._id) } });
@@ -36,7 +26,7 @@ const placeOrder = async(req,res)=>{
         for (const item of requested) {
             const plant = plantsById.get(String(item._id));
             if (!plant) {
-                return res.json({success:false,message:"Some items in your cart are no longer available"});
+                return res.status(400).json({success:false,message:"Some items in your cart are no longer available"});
             }
             orderItems.push({
                 _id: plant._id,
@@ -79,11 +69,11 @@ const placeOrder = async(req,res)=>{
         const chargedUsdCents = line_items.reduce(
             (sum, l) => sum + l.price_data.unit_amount * l.quantity, 0);
         if (chargedUsdCents < STRIPE_MIN_USD_CENTS) {
-            return res.json({success:false,message:"Order total is below the minimum payment amount"});
+            return res.status(400).json({success:false,message:"Order total is below the minimum payment amount"});
         }
 
         const newOrder = new orderModel({
-            userId:req.body.userId,
+            userId:req.user.id,
             items:orderItems,
             amount,                                  // LKR, calculated above
             address:req.body.address,
@@ -91,7 +81,7 @@ const placeOrder = async(req,res)=>{
             chargedUsd: chargedUsdCents / 100        // what Stripe charges
         })
         await newOrder.save();
-        await userModel.findByIdAndUpdate(req.body.userId,{cartData:{}})
+        await userModel.findByIdAndUpdate(req.user.id,{cartData:{}})
 
 
         const session = await stripe.checkout.sessions.create({
@@ -105,8 +95,8 @@ const placeOrder = async(req,res)=>{
 
 
     } catch (error) {
-         console.log(error)
-         res.json({success:false,message:"Error"})
+         console.error(error)
+         res.status(500).json({success:false,message:"Could not start the payment. Please try again."})
     }
 }
 
@@ -129,33 +119,21 @@ const verifyOrder = async (req,res) => {
 
 //user orders for frontend
 const userOrders = async (req,res) => {
-    try {
-        const orders = await orderModel.find({userId:req.body.userId});
-        res.json({success:true,data:orders})
-    } catch (error) {
-        console.log(error);
-        res.json({success:false,message:"Error"})
-    }
+    const orders = await orderModel.find({userId:req.user.id}).sort({date:-1});
+    res.json({success:true,data:orders})
 }
 // listing orders for admin panel
 const listOrders = async(req,res) =>{
-    try {
-        const orders = await orderModel.find({});
-        res.json({success:true,data:orders})
-    } catch (error) {
-        console.log(error);
-        res.json({success:false,message:"Error"})
-    }
+    const orders = await orderModel.find({}).sort({date:-1});
+    res.json({success:true,data:orders})
 }
 
 // api for update order status
 const updateStatus = async (req,res)=>{
-    try {
-        await orderModel.findByIdAndUpdate(req.body.orderId,{status:req.body.status});
-        res.json({success:true,message:"Status Updated"})
-    } catch (error) {
-        console.log(error);
-        res.json({success:false ,message:"Error"})
+    const order = await orderModel.findByIdAndUpdate(req.body.orderId,{status:req.body.status});
+    if (!order) {
+        return res.status(404).json({success:false,message:"Order not found"})
     }
+    res.json({success:true,message:"Status Updated"})
 }
 export {placeOrder,verifyOrder,userOrders,listOrders,updateStatus}

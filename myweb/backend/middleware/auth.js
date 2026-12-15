@@ -1,19 +1,28 @@
- import jwt from "jsonwebtoken"
- import { env } from "../config/env.js"
+import { verifyAccessToken } from "../utils/tokens.js";
 
- const authMiddleware= async (req,res, next)=>{
-       const {token} = req.headers;
-       if (!token){
-        return res.json({success:false,message:"Not Authorized Login Again"})
-       }
-          try {
-            const token_decode= jwt.verify(token,env.JWT_SECRET);
-            req.body.userId= token_decode.id;
-            next();
-          } catch (error){
-                  console.log(error);
-                  res.json({success:false,message:"Error"})
-          }
- }
+// Requires a valid access token ("Authorization: Bearer <token>").
+// Sets req.user = { id, role }.
+const authMiddleware = (req, res, next) => {
+  const header = req.get("authorization") || "";
+  const [scheme, token] = header.split(" ");
+  if (scheme !== "Bearer" || !token) {
+    return res.status(401).json({ success: false, message: "Please log in" });
+  }
+  try {
+    const payload = verifyAccessToken(token);
+    req.user = { id: payload.id, role: payload.role };
+    next();
+  } catch {
+    res.status(401).json({ success: false, message: "Your session has expired, please log in again" });
+  }
+};
 
- export default authMiddleware;
+// Use after authMiddleware: only admins may continue.
+export const requireAdmin = (req, res, next) => {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({ success: false, message: "Admin access required" });
+  }
+  next();
+};
+
+export default authMiddleware;
