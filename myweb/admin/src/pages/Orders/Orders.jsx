@@ -1,43 +1,44 @@
 import React, { useEffect, useState } from 'react'
 import './Orders.css'
 import {toast} from "react-toastify"
-import axios from "axios"
+import api from "../../lib/api"
 import {assets} from "../../assets/assets"
 
-const Orders = ({url}) => {
+const Orders = () => {
 
   const [orders,setOrders] = useState([]);
 
   const fetchAllOrders = async()=>{
-      const response = await axios.get(url+"/api/order/list");
+      const response = await api.get("/api/order/list");
       if (response.data.success) {
         setOrders(response.data.data);
-        console.log(response.data.data);
       }
       else{
-        toast.error("Error")
+        toast.error(response.data.message || "Error")
       }
   }
   const statusHandler = async (event,orderId) =>{
-    const response= await axios.post(url+"/api/order/status",{
+    const response= await api.post("/api/order/status",{
       orderId,
       status:event.target.value
     })
     if (response.data.success) {
       await fetchAllOrders();
+    } else {
+      toast.error(response.data.message || "Could not update the status")
     }
   }
 
   useEffect(()=>{
       fetchAllOrders();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   },[])
   return (
     <div className='order add'>
       <h3>Order Page</h3>
       <div className="order-list">
-        {orders.map((order,index)=>(
-          <div key={index} className='order-item'>
+        {orders.map((order)=>(
+          <div key={order._id} className='order-item'>
               <img src={assets.parcel_icon} alt="" />
               <div>
                 <p className='order-item-plant'>

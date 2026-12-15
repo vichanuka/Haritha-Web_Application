@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import './List.css'
-import axios from "axios"
+import api from "../../lib/api"
 import {toast} from "react-toastify"
 
 const List = ({url}) => {
@@ -8,7 +8,7 @@ const List = ({url}) => {
     const [List,setList] = useState([]);
 
     const fetchList = async () => {
-    const response = await axios.get(`${url}/api/plant/list`);
+    const response = await api.get("/api/plant/list");
    
     if(response.data.success){
       setList(response.data.data)
@@ -17,14 +17,15 @@ const List = ({url}) => {
       toast.error("Error")
     }
   }
-const removePlant = async (plantId)=>{
-    const response = await axios.post(`${url}/api/plant/remove`,{id:plantId})
+const removePlant = async (plant)=>{
+    if (!window.confirm(`Remove "${plant.name}"? This cannot be undone.`)) return;
+    const response = await api.post("/api/plant/remove",{id:plant._id})
     await fetchList();
     if(response.data.success){
       toast.success(response.data.message)
     }
     else{
-      toast.error("Error");
+      toast.error(response.data.message || "Error");
     }
 }
 
@@ -42,14 +43,14 @@ const removePlant = async (plantId)=>{
         <b>Price</b>
         <b>Action</b>
       </div>
-      {List.map((item,index)=>{
+      {List.map((item)=>{
         return (
-          <div key={index} className='list-table-format'>
+          <div key={item._id} className='list-table-format'>
             <img src={`${url}/images/`+item.image} alt=''/>
             <p>{item.name}</p>
             <p>{item.category} </p>
             <p>Rs{item.price}</p>
-            <p onClick={()=>removePlant(item._id)} className='cursor'>X</p>
+            <p onClick={()=>removePlant(item)} className='cursor'>X</p>
           </div>
         )
       })}

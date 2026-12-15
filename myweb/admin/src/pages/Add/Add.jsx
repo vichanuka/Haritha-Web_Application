@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import './Add.css'
 import { assets } from '../../assets/assets'
-import axios from "axios"
+import api from "../../lib/api"
 import { toast } from 'react-toastify'
-const Add = ({url}) => {
+const Add = () => {
 
 
     const [image,setImage] =useState(false) ;
@@ -27,7 +27,7 @@ const Add = ({url}) => {
         formData.append("price",Number(data.price))
         formData.append("category",data.category)
         formData.append("image",image)
-        const response = await axios.post(`${url}/api/plant/add`,formData);
+        const response = await api.post("/api/plant/add",formData);
         if (response.data.success){
             setData({
               name:"",

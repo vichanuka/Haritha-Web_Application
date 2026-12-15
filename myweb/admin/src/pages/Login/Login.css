@@ -1,0 +1,63 @@
+.admin-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #f3f7f4;
+  padding: 16px;
+}
+.admin-login-card {
+  width: min(380px, 100%);
+  background: #fff;
+  border: 1px solid #dde7e0;
+  border-radius: 12px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 24px rgba(8, 82, 41, 0.08);
+}
+.admin-login-logo {
+  width: 120px;
+  align-self: center;
+}
+.admin-login-card h1 {
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+  color: #1f2d24;
+}
+.admin-login-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: #4b5b51;
+}
+.admin-login-card input {
+  padding: 10px 12px;
+  border: 1px solid #c9d6cd;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.admin-login-card input:focus {
+  outline: 2px solid #085229;
+  outline-offset: 1px;
+}
+.admin-login-card button {
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: #085229;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.admin-login-card button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.admin-login-error {
+  color: #b42318;
+  font-size: 14px;
+}
