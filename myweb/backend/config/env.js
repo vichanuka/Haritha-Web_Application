@@ -20,8 +20,27 @@ if (!Number.isFinite(lkrPerUsd) || lkrPerUsd <= 0) {
   process.exit(1);
 }
 
+const cookieSameSite = (process.env.COOKIE_SAMESITE || "lax").toLowerCase();
+if (!["lax", "strict", "none"].includes(cookieSameSite)) {
+  console.error("COOKIE_SAMESITE must be lax, strict or none");
+  process.exit(1);
+}
+
+const NODE_ENV = process.env.NODE_ENV || "development";
+
 export const env = {
+  NODE_ENV,
+  isProduction: NODE_ENV === "production",
   LKR_PER_USD: lkrPerUsd,
+  // Browser origins allowed to call the API (storefront and admin panel)
+  CORS_ORIGINS: (process.env.CORS_ORIGINS || "http://localhost:5173,http://localhost:5174")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
+  // "none" is needed only when the frontend and API are on different sites
+  COOKIE_SAMESITE: cookieSameSite,
+  // Number of proxies in front of the API (e.g. 1 on Render/Railway), for correct client IPs
+  TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
   MONGO_URI: process.env.MONGO_URI,
   JWT_SECRET: process.env.JWT_SECRET,
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
