@@ -3,12 +3,12 @@
   "private": true,
   "description": "Plant shop: customer storefront, admin panel and API",
   "scripts": {
-    "install:all": "npm install && npm install --prefix myweb/backend && npm install --prefix myweb/frontend && npm install --prefix myweb/admin",
-    "dev:api": "npm run dev --prefix myweb/backend",
-    "dev:web": "npm run dev --prefix myweb/frontend",
-    "dev:admin": "npm run dev --prefix myweb/admin",
-    "lint": "npm run lint --prefix myweb/backend && npm run lint --prefix myweb/frontend && npm run lint --prefix myweb/admin",
-    "build": "npm run build --prefix myweb/frontend && npm run build --prefix myweb/admin",
+    "install:all": "npm install && npm install --prefix apps/api && npm install --prefix apps/web && npm install --prefix apps/admin",
+    "dev:api": "npm run dev --prefix apps/api",
+    "dev:web": "npm run dev --prefix apps/web",
+    "dev:admin": "npm run dev --prefix apps/admin",
+    "lint": "npm run lint --prefix apps/api && npm run lint --prefix apps/web && npm run lint --prefix apps/admin",
+    "build": "npm run build --prefix apps/web && npm run build --prefix apps/admin",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

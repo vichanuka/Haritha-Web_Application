@@ -4,9 +4,9 @@ An online plant shop with three parts:
 
 | Folder | What it is | Default URL |
 |---|---|---|
-| `myweb/backend` | REST API (Express 5, MongoDB/Mongoose, Stripe) | http://localhost:4000 |
-| `myweb/frontend` | Customer storefront (React 19 + Vite) | http://localhost:5173 |
-| `myweb/admin` | Admin panel (React 19 + Vite) | http://localhost:5174 |
+| `apps/api` | REST API (Express 5, MongoDB/Mongoose, Stripe) | http://localhost:4000 |
+| `apps/web` | Customer storefront (React 19 + Vite) | http://localhost:5173 |
+| `apps/admin` | Admin panel (React 19 + Vite) | http://localhost:5174 |
 
 ## Requirements
 
@@ -21,9 +21,9 @@ An online plant shop with three parts:
 npm run install:all
 
 # 2. Create env files from the examples and fill them in
-cp myweb/backend/.env.example  myweb/backend/.env
-cp myweb/frontend/.env.example myweb/frontend/.env
-cp myweb/admin/.env.example    myweb/admin/.env
+cp apps/api/.env.example  apps/api/.env
+cp apps/web/.env.example apps/web/.env
+cp apps/admin/.env.example    apps/admin/.env
 ```
 
 The API refuses to start if `MONGO_URI`, `JWT_SECRET`, `STRIPE_SECRET_KEY` or `LKR_PER_USD` is missing,
@@ -31,7 +31,7 @@ or if `JWT_SECRET` is shorter than 32 characters.
 
 ```bash
 # 3. Load the 32 starter plants (only if the database has no plants yet)
-npm run seed --prefix myweb/backend
+npm run seed --prefix apps/api
 ```
 
 ### Creating an admin
@@ -39,7 +39,7 @@ npm run seed --prefix myweb/backend
 The admin panel only accepts accounts with the `admin` role:
 
 1. Register an account in the storefront.
-2. Promote it: `npm run make-admin --prefix myweb/backend -- you@example.com`
+2. Promote it: `npm run make-admin --prefix apps/api -- you@example.com`
 3. Sign in to the admin panel with that account.
 
 ## Running locally
@@ -63,7 +63,7 @@ npm run dev:admin   # admin panel
 
 ## Notes
 
-- Uploaded product images are saved to `myweb/backend/uploads/` and are **not** stored in git.
+- Uploaded product images are saved to `apps/api/uploads/` and are **not** stored in git.
 - Never commit `.env` files. Only the `.env.example` files are tracked.
 ## How login works
 
