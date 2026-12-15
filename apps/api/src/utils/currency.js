@@ -4,7 +4,8 @@ import { env } from "../config/env.js";
 // The Stripe account settles in US dollars, so amounts are converted here,
 // in one place, before they are sent to Stripe.
 
-export const DELIVERY_FEE_LKR = 150;
+// The delivery fee is shared with the storefront
+export { DELIVERY_FEE_LKR } from "@haritha/shared";
 
 // Stripe rejects payments below USD 0.50.
 export const STRIPE_MIN_USD_CENTS = 50;

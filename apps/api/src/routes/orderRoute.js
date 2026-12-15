@@ -1,7 +1,7 @@
 import express from "express"
 import authMiddleware, { requireAdmin } from "../middleware/auth.js"
 import { validate } from "../middleware/validate.js";
-import { placeOrderSchema, updateStatusSchema } from "../validation/schemas.js";
+import { placeOrderSchema, updateStatusSchema } from "@haritha/shared";
 import { placeOrder, verifyOrder,userOrders,listOrders,updateStatus } from "../controllers/orderController.js"
 
 const orderRouter = express.Router();

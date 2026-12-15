@@ -3,8 +3,6 @@ import api, { API_URL, refreshSession, setAccessToken, setSessionExpiredHandler 
 // eslint-disable-next-line react-refresh/only-export-components
 export const StoreContext= createContext(null)
 
-export const DELIVERY_FEE = 150; // Rs, must match the API (utils/currency.js)
-
 const StoreContextProvider = (props) => {
 
     const [cartItems, setCartItems] = useState({});

@@ -1,6 +1,7 @@
 import React, { useContext } from 'react'
 import './Cart.css'
-import { StoreContext, DELIVERY_FEE } from '../../context/StoreContext';
+import { StoreContext } from '../../context/StoreContext';
+import { DELIVERY_FEE_LKR as DELIVERY_FEE } from '@haritha/shared/constants'
 import { Navigate, useNavigate } from 'react-router-dom';
 const Cart = () => {
 

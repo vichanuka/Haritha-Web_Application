@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import './PlaceOrder.css'
-import { StoreContext, DELIVERY_FEE } from '../../context/StoreContext'
+import { StoreContext } from '../../context/StoreContext'
+import { DELIVERY_FEE_LKR as DELIVERY_FEE } from '@haritha/shared/constants'
 import api from '../../lib/api'
 import { useNavigate } from 'react-router-dom'
 const PlaceOrder = () => {

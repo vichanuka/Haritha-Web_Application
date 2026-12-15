@@ -3,6 +3,7 @@ import './Add.css'
 import { assets } from '../../assets/assets'
 import api from "../../lib/api"
 import { toast } from 'react-toastify'
+import { PLANT_CATEGORIES } from '@haritha/shared/constants'
 const Add = () => {
 
 
@@ -11,7 +12,7 @@ const Add = () => {
       name:"",
       description:"",
       price:"",
-      category:"Fruit Plants(Local)"
+      category:PLANT_CATEGORIES[0]
     })
     const onChangeHandler = (event) =>{
         const name= event.target.name;
@@ -33,7 +34,7 @@ const Add = () => {
               name:"",
               description:"",
               price:"",
-              category:"Fruit Plants(Local)"
+              category:PLANT_CATEGORIES[0]
             })
             setImage(false)
             toast.success(response.data.message)
@@ -66,15 +67,8 @@ const Add = () => {
             <div className="add-category-price">
               <div className="add-category flex-col">
                   <p>Product category</p>
-                  <select onChange={onChangeHandler} name="category">
-                    <option value="Fruit Plants(Local)">Fruit Plants(Local)</option>
-                    <option value="Vegetable Plants(Local)">Vegetable Plants(Local)</option>
-                    <option value="Herb Plants(Local)">Herb Plants(Local)</option>
-                    <option value="Flowering Plants">Flowering Plants</option>
-                    <option value="Ornamental Plants">Ornamental Plants</option>
-                    <option value="Seedlings and Seeds">Seedlings and Seeds</option>
-                    <option value="Medicinal Plants">Medicinal Plants</option>
-                    <option value="Aquatic Plants">Aquatic Plants</option>
+                  <select onChange={onChangeHandler} name="category" value={data.category}>
+                    {PLANT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
               </div>
               <div className="add-price flex-col">

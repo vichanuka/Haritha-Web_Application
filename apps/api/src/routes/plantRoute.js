@@ -3,7 +3,7 @@ import { addPlant, listPlant, removePlant } from "../controllers/plantController
 import authMiddleware, { requireAdmin } from "../middleware/auth.js";
 import { uploadImage, verifyImage } from "../middleware/upload.js";
 import { validate } from "../middleware/validate.js";
-import { addPlantSchema, removePlantSchema } from "../validation/schemas.js";
+import { addPlantSchema, removePlantSchema } from "@haritha/shared";
 
 const plantRouter = express.Router();
 

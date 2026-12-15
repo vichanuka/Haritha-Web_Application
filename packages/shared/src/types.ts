@@ -1,0 +1,58 @@
+import type { Address } from "./schemas.js";
+import type { OrderStatus, PlantCategory, UserRole } from "./constants.js";
+
+// Shapes returned by the API (JSON: ids and dates are strings).
+
+export interface ApiSuccess {
+  success: true;
+  message?: string;
+}
+export interface ApiFailure {
+  success: false;
+  message: string;
+  errors?: { field: string; message: string }[];
+}
+
+export interface PublicUser {
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export interface SessionResponse extends ApiSuccess {
+  token: string;
+  user: PublicUser;
+}
+
+export interface Plant {
+  _id: string;
+  name: string;
+  description: string;
+  price: number;
+  image: string;
+  category: PlantCategory;
+}
+
+export interface OrderItem {
+  _id: string;
+  name: string;
+  image: string;
+  price: number;
+  quantity: number;
+}
+
+export interface Order {
+  _id: string;
+  userId: string;
+  items: OrderItem[];
+  amount: number;
+  address: Address;
+  status: OrderStatus;
+  date: string;
+  payment: boolean;
+  exchangeRate?: number;
+  chargedUsd?: number;
+}
+
+/** Cart: plant id -> quantity */
+export type CartData = Record<string, number>;

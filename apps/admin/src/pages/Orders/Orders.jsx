@@ -3,6 +3,7 @@ import './Orders.css'
 import {toast} from "react-toastify"
 import api from "../../lib/api"
 import {assets} from "../../assets/assets"
+import { ORDER_STATUSES } from "@haritha/shared/constants"
 
 const Orders = () => {
 
@@ -64,9 +65,7 @@ const Orders = () => {
               <p>Items: {order.items.length}</p>
               <p>Rs.{order.amount}</p>
               <select onChange={(event)=>statusHandler(event,order._id)} value={order.status}>
-                <option value="Order Processing">Order Processing</option>
-                <option value="Out for Delivery">Out for Delivery</option>
-                <option value="Delivered">Delivered</option>
+                {ORDER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
               </select>
           </div>
         ))}

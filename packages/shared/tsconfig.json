@@ -1,0 +1,4 @@
+{
+  "extends": "@haritha/config/tsconfig.node.json",
+  "include": ["src"]
+}

@@ -1,23 +1,15 @@
 import { z } from "zod";
+import { ORDER_STATUSES, PLANT_CATEGORIES } from "./constants.js";
 
-// Request body rules for every endpoint. Fields not listed here are dropped.
+// Request body rules for every endpoint. Fields not listed are dropped.
+// The same rules can be used in forms on the storefront and admin panel.
 
 export const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
 
-export const PLANT_CATEGORIES = [
-  "Fruit Plants(Local)",
-  "Vegetable Plants(Local)",
-  "Herb Plants(Local)",
-  "Flowering Plants",
-  "Ornamental Plants",
-  "Seedlings and Seeds",
-  "Medicinal Plants",
-  "Aquatic Plants",
-];
-
-export const ORDER_STATUSES = ["Order Processing", "Out for Delivery", "Delivered"];
-
 const email = z.string().trim().toLowerCase().pipe(z.email("Please enter a valid email"));
+
+const shortText = (label: string, max = 100) =>
+  z.string().trim().min(1, `Please enter ${label}`).max(max, `${label} is too long`);
 
 // ---- users ----
 export const registerSchema = z.object({
@@ -40,9 +32,6 @@ export const cartItemSchema = z.object({
 });
 
 // ---- orders ----
-const shortText = (label, max = 100) =>
-  z.string().trim().min(1, `Please enter ${label}`).max(max, `${label} is too long`);
-
 export const addressSchema = z.object({
   firstName: shortText("your first name", 60),
   lastName: shortText("your last name", 60),
@@ -88,3 +77,13 @@ export const addPlantSchema = z.object({
 export const removePlantSchema = z.object({
   id: objectId,
 });
+
+// ---- inferred types ----
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type CartItemInput = z.infer<typeof cartItemSchema>;
+export type Address = z.infer<typeof addressSchema>;
+export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
+export type AddPlantInput = z.infer<typeof addPlantSchema>;
+export type RemovePlantInput = z.infer<typeof removePlantSchema>;
