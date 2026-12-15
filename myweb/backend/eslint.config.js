@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["node_modules", "uploads"] },
+  { ignores: ["node_modules", "uploads", "coverage"] },
   {
     files: ["**/*.js"],
     languageOptions: {
@@ -12,6 +12,7 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
 ];
