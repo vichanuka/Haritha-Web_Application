@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "@haritha/api",
   "version": "1.0.0",
   "main": "server.js",
   "type": "module",
@@ -12,9 +12,7 @@
     "test": "vitest run",
     "make-admin": "node scripts/make-admin.js"
   },
-  "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
@@ -41,5 +39,11 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "private": true,
+  "config": {
+    "mongodbMemoryServer": {
+      "disablePostinstall": "1"
+    }
   }
 }

@@ -17,8 +17,8 @@ An online plant shop with three parts:
 ## Setup
 
 ```bash
-# 1. Install dependencies for the root and all three apps
-npm run install:all
+# 1. Install dependencies for all apps (npm workspaces: one install at the root)
+npm install
 
 # 2. Create env files from the examples and fill them in
 cp apps/api/.env.example  apps/api/.env
@@ -31,7 +31,7 @@ or if `JWT_SECRET` is shorter than 32 characters.
 
 ```bash
 # 3. Load the 32 starter plants (only if the database has no plants yet)
-npm run seed --prefix apps/api
+npm run seed -w @haritha/api
 ```
 
 ### Creating an admin
@@ -39,7 +39,7 @@ npm run seed --prefix apps/api
 The admin panel only accepts accounts with the `admin` role:
 
 1. Register an account in the storefront.
-2. Promote it: `npm run make-admin --prefix apps/api -- you@example.com`
+2. Promote it: `npm run make-admin -w @haritha/api -- you@example.com`
 3. Sign in to the admin panel with that account.
 
 ## Running locally
@@ -57,7 +57,7 @@ npm run dev:admin   # admin panel
 | Command | Does |
 |---|---|
 | `npm run lint` | ESLint on all three apps |
-| `npm test` | Backend tests (in-memory MongoDB, Stripe mocked; first run downloads MongoDB) |
+| `npm test` | Tests for every app (in-memory MongoDB, Stripe mocked; first run downloads MongoDB) |
 | `npm run build` | Production build of both frontends |
 | `npm run format:check` / `npm run format` | Check / apply Prettier formatting |
 
