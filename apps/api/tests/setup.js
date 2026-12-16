@@ -28,7 +28,16 @@ beforeAll(async () => {
     memoryServer = await MongoMemoryServer.create();
     uri = memoryServer.getUri();
   }
-  await mongoose.connect(uri);
+  // Retry: on slow or flaky networks the Atlas DNS lookup sometimes fails once
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
+      break;
+    } catch (error) {
+      if (attempt >= 4) throw error;
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
   const dbName = mongoose.connection.db.databaseName;
   if (testMongoUri && !dbName.endsWith("_test")) {
     await mongoose.disconnect();
