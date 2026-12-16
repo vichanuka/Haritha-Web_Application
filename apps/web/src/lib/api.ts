@@ -1,4 +1,5 @@
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
+import type { SessionResponse } from "@haritha/shared/types";
 
 // One configured client for every API call.
 // - The access token lives only in memory (not localStorage), so injected
@@ -7,15 +8,22 @@ import axios from "axios";
 // - When a call fails with 401 the client refreshes the access token once and
 //   retries the call.
 
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+declare module "axios" {
+  interface InternalAxiosRequestConfig {
+    /** Set once a call has been retried after a token refresh */
+    _retried?: boolean;
+  }
+}
+
+export const API_URL: string = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 let accessToken = "";
-let onSessionExpired = () => {};
+let onSessionExpired: () => void = () => {};
 
-export const setAccessToken = (token) => {
+export const setAccessToken = (token: string | null | undefined): void => {
   accessToken = token || "";
 };
-export const setSessionExpiredHandler = (handler) => {
+export const setSessionExpiredHandler = (handler: () => void): void => {
   onSessionExpired = handler;
 };
 
@@ -34,14 +42,16 @@ api.interceptors.request.use((config) => {
 });
 
 const AUTH_ROUTES = ["/user/login", "/user/register", "/user/refresh", "/user/logout"];
-let refreshing = null;
+let refreshing: Promise<SessionResponse | null> | null = null;
 
-// Asks the API for a new access token using the refresh cookie.
-// Returns { token, user } or null when the user is not logged in.
-export const refreshSession = async () => {
+/**
+ * Asks the API for a new access token using the refresh cookie.
+ * Returns { token, user } or null when the user is not logged in.
+ */
+export const refreshSession = async (): Promise<SessionResponse | null> => {
   if (!refreshing) {
     refreshing = api
-      .post("/user/refresh")
+      .post<SessionResponse>("/user/refresh")
       .then((res) => (res.data.success ? res.data : null))
       .catch(() => null)
       .finally(() => {
@@ -53,9 +63,9 @@ export const refreshSession = async () => {
   return data;
 };
 
-api.interceptors.response.use(async (response) => {
+api.interceptors.response.use(async (response: AxiosResponse) => {
   const { config, status } = response;
-  if (status !== 401 || config._retried || AUTH_ROUTES.includes(config.url)) return response;
+  if (status !== 401 || config._retried || AUTH_ROUTES.includes(config.url ?? "")) return response;
   const session = await refreshSession();
   if (!session) {
     onSessionExpired();
