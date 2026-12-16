@@ -6,6 +6,7 @@
     "dev:api": "npm run dev -w @haritha/api",
     "dev:web": "npm run dev -w @haritha/web",
     "dev:admin": "npm run dev -w @haritha/admin",
+    "start": "npm start -w @haritha/api",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
