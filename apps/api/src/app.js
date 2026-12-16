@@ -4,7 +4,7 @@ import helmet from "helmet"
 import cookieParser from "cookie-parser"
 import { env } from "./core/env.js"
 import plantRouter from "./routes/plantRoute.js"
-import userRouter from "./routes/userRoute.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
 import cartRouter from "./routes/cartRoute.js";
 import orderRouter from "./routes/orderRoute.js";
 import { sanitizeBody } from "./core/middleware/sanitize.js";
@@ -33,7 +33,7 @@ app.use(sanitizeBody)
 //api endpoint
 app.use("/api/plant",plantRouter)
 app.use("/images",express.static('uploads', { fallthrough: false }))
-app.use("/api/user",userRouter)
+app.use("/api/user",authRouter)
 app.use("/api/cart",cartRouter)
 app.use("/api/order",orderRouter)
 

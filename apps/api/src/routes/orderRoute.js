@@ -1,5 +1,5 @@
 import express from "express"
-import authMiddleware, { requireAdmin } from "../middleware/auth.js"
+import { requireAuth as authMiddleware, requireAdmin } from "../modules/auth/auth.middleware.js";
 import { validate } from "../core/middleware/validate.js";
 import { placeOrderSchema, updateStatusSchema } from "@haritha/shared";
 import { placeOrder, verifyOrder,userOrders,listOrders,updateStatus } from "../controllers/orderController.js"

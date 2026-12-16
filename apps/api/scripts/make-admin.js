@@ -3,7 +3,7 @@
 // Register the account in the storefront first.
 import "dotenv/config";
 import mongoose from "mongoose";
-import userModel from "../src/models/userModel.js";
+import { UserModel as userModel } from "../src/modules/users/user.model.js";
 
 const email = (process.argv[2] || "").trim().toLowerCase();
 if (!email) {

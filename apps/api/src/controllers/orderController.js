@@ -1,5 +1,5 @@
 import orderModel from "../models/orderModel.js";
-import userModel from '../models/userModel.js'
+import { UserModel as userModel } from "../modules/users/user.model.js";
 import plantModel from "../models/plantModel.js";
 import Stripe from "stripe"
 import { env } from "../core/env.js"

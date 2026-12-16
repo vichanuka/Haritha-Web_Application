@@ -1,4 +1,4 @@
-import userModel from "../models/userModel.js"
+import { UserModel as userModel } from "../modules/users/user.model.js";
 import plantModel from "../models/plantModel.js"
 
 // Cart quantities are changed with single atomic database updates ($inc),

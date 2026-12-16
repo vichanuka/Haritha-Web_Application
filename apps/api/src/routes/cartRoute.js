@@ -1,6 +1,6 @@
 import express from "express"
 import { addToCart,removeFromCart,getCart } from "../controllers/cartController.js"
-import authMiddleware from "../middleware/auth.js";
+import { requireAuth as authMiddleware } from "../modules/auth/auth.middleware.js";
 import { validate } from "../core/middleware/validate.js";
 import { cartItemSchema } from "@haritha/shared";
 
