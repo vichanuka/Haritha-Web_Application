@@ -95,3 +95,32 @@ describe("my orders", () => {
     expect(res.body.data.map((o: { amount: number }) => o.amount)).toEqual([1]);
   });
 });
+
+describe("order records", () => {
+  it("numbers orders in sequence and stores the totals and first status", async () => {
+    const { token } = await loginAs();
+    const plant = await createPlant({ price: 120 });
+    const body = { address, items: [{ _id: plant._id.toString(), quantity: 2 }] };
+    await request(app).post("/api/v1/order/place").set(bearer(token)).send(body);
+    await request(app).post("/api/v1/order/place").set(bearer(token)).send(body);
+    const [first, second] = await orderModel.find().sort({ _id: 1 });
+    expect(first!.orderNumber).toBe("HEP-000001");
+    expect(second!.orderNumber).toBe("HEP-000002");
+    expect(first!.subtotal).toBe(240);
+    expect(first!.deliveryFee).toBe(150);
+    expect(first!.amount).toBe(390);
+    expect(first!.statusHistory.map((s) => s.status)).toEqual(["Order Processing"]);
+    expect(first!.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("gives concurrent orders different numbers", async () => {
+    const { token } = await loginAs();
+    const plant = await createPlant();
+    const body = { address, items: [{ _id: plant._id.toString(), quantity: 1 }] };
+    await Promise.all(
+      Array.from({ length: 5 }, () => request(app).post("/api/v1/order/place").set(bearer(token)).send(body)),
+    );
+    const numbers = (await orderModel.find()).map((o) => o.orderNumber);
+    expect(new Set(numbers).size).toBe(5);
+  });
+});

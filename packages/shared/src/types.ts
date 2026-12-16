@@ -56,17 +56,29 @@ export interface OrderItem {
   quantity: number;
 }
 
+export interface OrderStatusChange {
+  status: OrderStatus;
+  at: string;
+}
+
 export interface Order {
   _id: string;
+  /** e.g. HEP-000123; set for every order once the migration has run */
+  orderNumber?: string;
   userId: string;
   items: OrderItem[];
+  subtotal?: number;
+  deliveryFee?: number;
   amount: number;
   address: Address;
   status: OrderStatus;
+  statusHistory: OrderStatusChange[];
   date: string;
   payment: boolean;
   exchangeRate?: number;
   chargedUsd?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 /** Public store settings */

@@ -42,6 +42,13 @@ describe("admin-only routes", () => {
       .send({ orderId: order._id.toString(), status: "Out for Delivery" });
     expect(update.status).toBe(200);
     expect((await orderModel.findById(order._id))!.status).toBe("Out for Delivery");
+
+    // The change is recorded once; setting the same status again adds nothing
+    await request(app)
+      .post("/api/v1/order/status").set(bearer(token))
+      .send({ orderId: order._id.toString(), status: "Out for Delivery" });
+    const saved = (await orderModel.findById(order._id))!;
+    expect(saved.statusHistory.map((h) => h.status)).toEqual(["Out for Delivery"]);
   });
 
   it("rejects an unknown status and an unknown order", async () => {

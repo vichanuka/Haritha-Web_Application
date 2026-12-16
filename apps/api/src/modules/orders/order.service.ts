@@ -1,11 +1,12 @@
-import type { OrderStatus } from "@haritha/shared/constants";
+import { DELIVERY_FEE_LKR, type OrderStatus } from "@haritha/shared/constants";
 import type { PlaceOrderInput } from "@haritha/shared/schemas";
+import { nextSequence } from "../../core/counter.js";
 import { HttpError } from "../../core/errors.js";
 import { env } from "../../core/env.js";
 import { logger } from "../../core/logger.js";
 import { clearCart } from "../cart/cart.service.js";
 import { STRIPE_MIN_USD_CENTS } from "./currency.js";
-import { OrderModel } from "./order.model.js";
+import { formatOrderNumber, OrderModel } from "./order.model.js";
 import { buildLineItems, createCheckoutSession, totalUsdCents } from "./payment.js";
 import { priceOrder } from "./pricing.js";
 
@@ -14,7 +15,7 @@ import { priceOrder } from "./pricing.js";
  * Stripe checkout URL.
  */
 export const placeOrder = async (userId: string, input: PlaceOrderInput): Promise<string | null> => {
-  const { items, amount } = await priceOrder(input.items);
+  const { items, subtotal, amount } = await priceOrder(input.items);
   const lines = buildLineItems(items);
   const chargedUsdCents = totalUsdCents(lines);
   if (chargedUsdCents < STRIPE_MIN_USD_CENTS) {
@@ -22,10 +23,15 @@ export const placeOrder = async (userId: string, input: PlaceOrderInput): Promis
   }
 
   try {
+    const orderNumber = formatOrderNumber(await nextSequence("order"));
     const order = await OrderModel.create({
+      orderNumber,
       userId,
       items,
+      subtotal,
+      deliveryFee: DELIVERY_FEE_LKR,
       amount,
+      statusHistory: [{ status: "Order Processing", at: new Date() }],
       address: input.address,
       exchangeRate: env.LKR_PER_USD,
       chargedUsd: chargedUsdCents / 100,
@@ -42,6 +48,12 @@ export const listForUser = (userId: string) => OrderModel.find({ userId }).sort(
 
 export const listAll = () => OrderModel.find({}).sort({ date: -1 });
 
-/** Returns false if there is no such order. */
-export const updateStatus = async (orderId: string, status: OrderStatus): Promise<boolean> =>
-  (await OrderModel.findByIdAndUpdate(orderId, { status })) !== null;
+/** Sets the status and records the change in statusHistory. Returns false if there is no such order. */
+export const updateStatus = async (orderId: string, status: OrderStatus): Promise<boolean> => {
+  const order = await OrderModel.findById(orderId).select("status");
+  if (!order) return false;
+  if (order.status !== status) {
+    await OrderModel.updateOne({ _id: orderId }, { status, $push: { statusHistory: { status, at: new Date() } } });
+  }
+  return true;
+};
