@@ -26,6 +26,9 @@ pnpm-debug.log*
 Thumbs.db
 *.local
 
+# Database backups (npm run backup): real customer data, never commit
+**/backups/
+
 # User-uploaded files (runtime data, not source)
 **/uploads/*
 !**/uploads/.gitkeep

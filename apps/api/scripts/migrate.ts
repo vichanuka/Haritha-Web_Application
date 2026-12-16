@@ -3,7 +3,7 @@
 //   npm run migrate                                   dry run: shows what would change, changes nothing
 //   npm run migrate -- --test-db                      dry run on TEST_MONGO_URI
 //   npm run migrate -- --test-db --apply              apply on the test database
-//   npm run migrate -- --apply --confirm <database>   apply on MONGO_URI (back it up first!)
+//   npm run migrate -- --apply --confirm <database>   apply on MONGO_URI (run "npm run backup" first!)
 //
 // Safe to run more than once: every step only fills in what is missing.
 import "dotenv/config";
@@ -33,7 +33,7 @@ try {
   }
   if (apply && !name.endsWith("_test") && confirmed !== name) {
     throw new Error(
-      `This would change the database "${name}". Back it up first, then run:\n  npm run migrate -- --apply --confirm ${name}`,
+      `This would change the database "${name}". Back it up first (npm run backup), then run:\n  npm run migrate -- --apply --confirm ${name}`,
     );
   }
 
