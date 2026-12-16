@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import type { Types } from "mongoose";
 import app from "../src/app.js";
 import { UserModel as userModel } from "../src/modules/users/user.model.js";
 import { loginAs, bearer, createPlant } from "./helpers.js";
 
-const cartOf = async (userId) => (await userModel.findById(userId).lean()).cartData;
+const cartOf = async (userId: Types.ObjectId) => (await userModel.findById(userId).lean())!.cartData;
 
 describe("cart", () => {
   it("counts every click when many adds arrive at once", async () => {

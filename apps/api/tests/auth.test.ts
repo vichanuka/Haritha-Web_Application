@@ -4,7 +4,9 @@ import app from "../src/app.js";
 import { UserModel as userModel } from "../src/modules/users/user.model.js";
 import { createUser, loginAs, bearer, PASSWORD } from "./helpers.js";
 
-const cookieNames = (res) => (res.headers["set-cookie"] || []).map((c) => c.split("=")[0]);
+const setCookies = (res: { headers: Record<string, unknown> }) =>
+  (res.headers["set-cookie"] as string[] | undefined) ?? [];
+const cookieNames = (res: { headers: Record<string, unknown> }) => setCookies(res).map((c) => c.split("=")[0]);
 
 describe("register", () => {
   it("creates a customer, returns an access token and sets an httpOnly refresh cookie", async () => {
@@ -14,10 +16,10 @@ describe("register", () => {
     expect(res.status).toBe(201);
     expect(res.body.token).toBeTruthy();
     expect(res.body.user).toEqual({ name: "Asha", email: "asha@example.com", role: "customer" });
-    const cookie = res.headers["set-cookie"].find((c) => c.startsWith("haritha_rt="));
+    const cookie = setCookies(res).find((c) => c.startsWith("haritha_rt="));
     expect(cookie).toMatch(/HttpOnly/i);
     const stored = await userModel.findOne({ email: "asha@example.com" });
-    expect(stored.password).not.toBe("long-enough-pw");
+    expect(stored!.password).not.toBe("long-enough-pw");
   });
 
   it("ignores a role sent by the client", async () => {
@@ -91,7 +93,7 @@ describe("refresh and logout", () => {
   it("issues a new access token from the refresh cookie and rotates the cookie", async () => {
     const user = await createUser();
     const login = await request(app).post("/api/user/login").send({ email: user.email, password: PASSWORD });
-    const cookie = login.headers["set-cookie"].find((c) => c.startsWith("haritha_rt=")).split(";")[0];
+    const cookie = setCookies(login).find((c) => c.startsWith("haritha_rt="))!.split(";")[0]!;
 
     const first = await request(app).post("/api/user/refresh").set("Cookie", cookie);
     expect(first.status).toBe(200);

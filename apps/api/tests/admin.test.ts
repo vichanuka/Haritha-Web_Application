@@ -5,8 +5,11 @@ import { OrderModel as orderModel } from "../src/modules/orders/order.model.js";
 import { PlantModel as plantModel } from "../src/modules/catalog/plant.model.js";
 import { loginAs, bearer, createPlant, address } from "./helpers.js";
 
+type Client = ReturnType<typeof request>;
+type Call = (r: Client) => ReturnType<Client["get"]>;
+
 // Admin-only endpoints and what each kind of caller gets
-const adminCalls = [
+const adminCalls: [string, Call][] = [
   ["POST /api/plant/add", (r) => r.post("/api/plant/add")],
   ["POST /api/plant/remove", (r) => r.post("/api/plant/remove").send({ id: "0".repeat(24) })],
   ["GET /api/order/list", (r) => r.get("/api/order/list")],
@@ -38,7 +41,7 @@ describe("admin-only routes", () => {
       .post("/api/order/status").set(bearer(token))
       .send({ orderId: order._id.toString(), status: "Out for Delivery" });
     expect(update.status).toBe(200);
-    expect((await orderModel.findById(order._id)).status).toBe("Out for Delivery");
+    expect((await orderModel.findById(order._id))!.status).toBe("Out for Delivery");
   });
 
   it("rejects an unknown status and an unknown order", async () => {

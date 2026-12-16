@@ -19,7 +19,13 @@ afterEach(() => {
   for (const f of newUploads()) fs.unlinkSync(path.join("uploads", f));
 });
 
-const addPlant = (token, file, filename, contentType, fields = {}) =>
+const addPlant = (
+  token: string,
+  file: Buffer,
+  filename: string,
+  contentType: string,
+  fields: { name?: string; price?: string; category?: string } = {},
+) =>
   request(app)
     .post("/api/plant/add")
     .set(bearer(token))
@@ -34,7 +40,7 @@ describe("plant image upload", () => {
     const { token } = await loginAs("admin");
     const res = await addPlant(token, PNG, "../../evil name.png", "image/png");
     expect(res.status).toBe(201);
-    const plant = await plantModel.findOne({ name: "Rose" });
+    const plant = (await plantModel.findOne({ name: "Rose" }))!;
     expect(plant.image).toMatch(/^[0-9a-f-]{36}\.png$/);
     expect(plant.price).toBe(500);
     expect(newUploads()).toEqual([plant.image]);

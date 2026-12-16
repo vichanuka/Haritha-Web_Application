@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    setupFiles: ["./tests/setup.js"],
+    setupFiles: ["./tests/setup.ts"],
     testTimeout: 30000,
     hookTimeout: 120000, // first run downloads the MongoDB test binary
     fileParallelism: false,

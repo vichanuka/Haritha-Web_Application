@@ -8,6 +8,7 @@ import { beforeAll, afterAll, afterEach } from "vitest";
 import fs from "fs";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import type { MongoMemoryServer } from "mongodb-memory-server";
 
 const fileEnv = fs.existsSync(".env") ? dotenv.parse(fs.readFileSync(".env")) : {};
 const testMongoUri = process.env.TEST_MONGO_URI || fileEnv.TEST_MONGO_URI;
@@ -19,7 +20,7 @@ process.env.LKR_PER_USD = "300";
 process.env.FRONTEND_URL = "http://localhost:5173";
 process.env.MONGO_URI = "mongodb://placeholder"; // not used by tests
 
-let memoryServer;
+let memoryServer: MongoMemoryServer | undefined;
 
 beforeAll(async () => {
   let uri = testMongoUri;
@@ -38,7 +39,7 @@ beforeAll(async () => {
       await new Promise((r) => setTimeout(r, 2000 * attempt));
     }
   }
-  const dbName = mongoose.connection.db.databaseName;
+  const dbName = mongoose.connection.db!.databaseName;
   if (testMongoUri && !dbName.endsWith("_test")) {
     await mongoose.disconnect();
     throw new Error(`Refusing to run tests on database "${dbName}": its name must end in "_test".`);
@@ -46,7 +47,7 @@ beforeAll(async () => {
 });
 
 afterEach(async () => {
-  const collections = await mongoose.connection.db.collections();
+  const collections = await mongoose.connection.db!.collections();
   await Promise.all(collections.map((c) => c.deleteMany({})));
 });
 

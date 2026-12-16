@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
 
 // Stripe is replaced by a fake: tests never call the real service.
-const createSession = vi.fn(async () => ({ url: "https://checkout.stripe.test/session" }));
+type LineItem = { price_data: { currency: string; unit_amount: number }; quantity: number };
+const createSession = vi.fn(async (_params: { line_items: LineItem[] }) => ({
+  url: "https://checkout.stripe.test/session",
+}));
 vi.mock("stripe", () => ({
   default: class {
-    constructor() {
-      this.checkout = { sessions: { create: createSession } };
-    }
+    checkout = { sessions: { create: createSession } };
   },
 }));
 
@@ -37,13 +38,13 @@ describe("place order", () => {
     expect(res.status).toBe(200);
     expect(res.body.success_url).toBe("https://checkout.stripe.test/session");
 
-    const order = await orderModel.findOne({ userId: user._id.toString() });
+    const order = (await orderModel.findOne({ userId: user._id.toString() }))!;
     expect(order.amount).toBe(2 * 120 + 45 + 150); // Rs 435
     expect(order.items.map((i) => i.price)).toEqual([120, 45]);
     expect(order.exchangeRate).toBe(300);
     expect(order.chargedUsd).toBe(1.45);
 
-    const lines = createSession.mock.calls[0][0].line_items;
+    const lines = createSession.mock.calls[0]![0].line_items;
     expect(lines.map((l) => [l.price_data.currency, l.price_data.unit_amount, l.quantity])).toEqual([
       ["usd", 40, 2],
       ["usd", 15, 1],
@@ -91,6 +92,6 @@ describe("my orders", () => {
     await orderModel.create({ userId: bob.user._id.toString(), items: [], amount: 2, address });
     const res = await request(app).post("/api/order/userorders").set(bearer(alice.token));
     expect(res.status).toBe(200);
-    expect(res.body.data.map((o) => o.amount)).toEqual([1]);
+    expect(res.body.data.map((o: { amount: number }) => o.amount)).toEqual([1]);
   });
 });
