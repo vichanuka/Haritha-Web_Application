@@ -61,5 +61,10 @@ export interface Order {
   chargedUsd?: number;
 }
 
+/** Public store settings */
+export interface StoreSettings {
+  deliveryFeeLkr: number;
+}
+
 /** Cart: plant id -> quantity */
 export type CartData = Record<string, number>;
