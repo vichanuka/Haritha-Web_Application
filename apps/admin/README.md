@@ -1,12 +1,16 @@
-# React + Vite
+# @haritha/admin: admin panel
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Add and remove plants, and manage orders. Only accounts with the `admin` role can sign in.
+React 19 + Vite.
 
-Currently, two official plugins are available:
+```bash
+npm run dev:admin        # from the repository root, http://localhost:5174
+npm run build -w @haritha/admin
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `VITE_API_URL` (in `.env`, see `.env.example`) is the API's base URL. It is read at build time.
+- All API calls go through `src/lib/api.ts`, which adds the access token and refreshes it when it
+  expires.
+- To make an admin account: `npm run make-admin -w @haritha/api -- you@example.com`.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Setup, scripts and deployment: see the [main README](../../README.md).
