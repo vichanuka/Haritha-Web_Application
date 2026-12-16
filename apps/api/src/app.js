@@ -3,7 +3,7 @@ import cors from "cors"
 import helmet from "helmet"
 import cookieParser from "cookie-parser"
 import { env } from "./core/env.js"
-import plantRouter from "./routes/plantRoute.js"
+import { plantRouter } from "./modules/catalog/plant.routes.js"
 import { authRouter } from "./modules/auth/auth.routes.js";
 import cartRouter from "./routes/cartRoute.js";
 import orderRouter from "./routes/orderRoute.js";

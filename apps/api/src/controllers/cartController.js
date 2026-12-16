@@ -1,5 +1,5 @@
 import { UserModel as userModel } from "../modules/users/user.model.js";
-import plantModel from "../models/plantModel.js"
+import { PlantModel as plantModel } from "../modules/catalog/plant.model.js";
 
 // Cart quantities are changed with single atomic database updates ($inc),
 // so two quick clicks can never overwrite each other.

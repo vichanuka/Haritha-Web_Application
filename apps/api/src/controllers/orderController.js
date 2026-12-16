@@ -1,6 +1,6 @@
 import orderModel from "../models/orderModel.js";
 import { UserModel as userModel } from "../modules/users/user.model.js";
-import plantModel from "../models/plantModel.js";
+import { PlantModel as plantModel } from "../modules/catalog/plant.model.js";
 import Stripe from "stripe"
 import { env } from "../core/env.js"
 import { DELIVERY_FEE_LKR, STRIPE_MIN_USD_CENTS, lkrToUsdCents } from "../utils/currency.js";

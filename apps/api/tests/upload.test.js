@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import request from "supertest";
 import app from "../src/app.js";
-import plantModel from "../src/models/plantModel.js";
+import { PlantModel as plantModel } from "../src/modules/catalog/plant.model.js";
 import { loginAs, bearer } from "./helpers.js";
 
 // A real 1x1 PNG
