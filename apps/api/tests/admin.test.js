@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
-import orderModel from "../src/models/orderModel.js";
+import { OrderModel as orderModel } from "../src/modules/orders/order.model.js";
 import { PlantModel as plantModel } from "../src/modules/catalog/plant.model.js";
 import { loginAs, bearer, createPlant, address } from "./helpers.js";
 

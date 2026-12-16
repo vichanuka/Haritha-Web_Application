@@ -6,7 +6,7 @@ import { env } from "./core/env.js"
 import { plantRouter } from "./modules/catalog/plant.routes.js"
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { cartRouter } from "./modules/cart/cart.routes.js";
-import orderRouter from "./routes/orderRoute.js";
+import { orderRouter } from "./modules/orders/order.routes.js";
 import { sanitizeBody } from "./core/middleware/sanitize.js";
 import { errorHandler, notFound } from "./core/errors.js";
 

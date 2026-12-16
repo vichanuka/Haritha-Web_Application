@@ -1,0 +1,31 @@
+import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
+import type { PlaceOrderInput } from "@haritha/shared/schemas";
+import { HttpError } from "../../core/errors.js";
+import { PlantModel } from "../catalog/plant.model.js";
+import type { OrderLine } from "./order.model.js";
+
+export interface PricedOrder {
+  items: OrderLine[];
+  /** LKR */
+  subtotal: number;
+  /** LKR, including delivery */
+  amount: number;
+}
+
+/**
+ * Builds the order lines from the database. Only plant ids and quantities come
+ * from the request; prices sent by the browser are never used.
+ */
+export const priceOrder = async (requested: PlaceOrderInput["items"]): Promise<PricedOrder> => {
+  const plants = await PlantModel.find({ _id: { $in: requested.map((i) => i._id) } });
+  const plantsById = new Map(plants.map((p) => [p._id.toString(), p]));
+
+  const items = requested.map((item): OrderLine => {
+    const plant = plantsById.get(item._id);
+    if (!plant) throw new HttpError(400, "Some items in your cart are no longer available");
+    return { _id: plant._id, name: plant.name, image: plant.image, price: plant.price, quantity: item.quantity };
+  });
+
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  return { items, subtotal, amount: subtotal + DELIVERY_FEE_LKR };
+};
