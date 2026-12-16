@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env.js";
+import { env } from "../core/env.js";
 import refreshTokenModel from "../models/refreshTokenModel.js";
 
 // Login uses two tokens:

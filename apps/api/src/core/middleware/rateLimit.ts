@@ -1,5 +1,5 @@
 import { rateLimit } from "express-rate-limit";
-import { env } from "../config/env.js";
+import { env } from "../env.js";
 
 // Slows down password guessing: at most 20 login/register attempts per
 // 15 minutes from one IP address.

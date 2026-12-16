@@ -2,7 +2,7 @@ import orderModel from "../models/orderModel.js";
 import userModel from '../models/userModel.js'
 import plantModel from "../models/plantModel.js";
 import Stripe from "stripe"
-import { env } from "../config/env.js"
+import { env } from "../core/env.js"
 import { DELIVERY_FEE_LKR, STRIPE_MIN_USD_CENTS, lkrToUsdCents } from "../utils/currency.js";
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY)

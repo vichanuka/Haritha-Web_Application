@@ -1,4 +1,4 @@
-import { env } from "../config/env.js";
+import { env } from "../core/env.js";
 
 // Prices in the shop are in Sri Lankan rupees (LKR).
 // The Stripe account settles in US dollars, so amounts are converted here,

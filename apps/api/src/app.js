@@ -2,13 +2,13 @@ import express from "express"
 import cors from "cors"
 import helmet from "helmet"
 import cookieParser from "cookie-parser"
-import { env } from "./config/env.js"
+import { env } from "./core/env.js"
 import plantRouter from "./routes/plantRoute.js"
 import userRouter from "./routes/userRoute.js";
 import cartRouter from "./routes/cartRoute.js";
 import orderRouter from "./routes/orderRoute.js";
-import { sanitizeBody } from "./middleware/sanitize.js";
-import { errorHandler, notFound } from "./middleware/errorHandler.js";
+import { sanitizeBody } from "./core/middleware/sanitize.js";
+import { errorHandler, notFound } from "./core/errors.js";
 
 // The Express app, without starting a server or connecting to the database.
 // server.js runs it; tests import it directly.
