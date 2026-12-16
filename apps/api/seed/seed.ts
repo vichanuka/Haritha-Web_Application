@@ -9,6 +9,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import mongoose from "mongoose";
+import { uniqueSlug } from "../src/core/slug.js";
 import { PlantModel, type Plant } from "../src/modules/catalog/plant.model.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -22,7 +23,7 @@ if (!mongoUri) {
   process.exit(1);
 }
 
-const plants: Plant[] = JSON.parse(fs.readFileSync(path.join(here, "plants.json"), "utf8"));
+const plants: Pick<Plant, "name" | "description" | "price" | "image" | "category">[] = JSON.parse(fs.readFileSync(path.join(here, "plants.json"), "utf8"));
 
 const main = async () => {
   await mongoose.connect(mongoUri);
@@ -42,11 +43,15 @@ const main = async () => {
   // Copy images into uploads/ with a "seed-" prefix so they never clash
   // with files uploaded through the admin panel.
   fs.mkdirSync(uploadsDir, { recursive: true });
-  const docs = plants.map((plant) => {
+  const slugs = new Set<string>(); // two seed plants share a name
+  const docs = [];
+  for (const plant of plants) {
     const fileName = `seed-${plant.image}`;
     fs.copyFileSync(path.join(imagesDir, plant.image), path.join(uploadsDir, fileName));
-    return { ...plant, image: fileName };
-  });
+    const slug = await uniqueSlug(plant.name, (s) => PlantModel.exists({ slug: s }), slugs);
+    slugs.add(slug);
+    docs.push({ ...plant, slug, image: fileName, images: [fileName] });
+  }
 
   await PlantModel.insertMany(docs);
   console.log(`Added ${docs.length} plants and copied their images to uploads/.`);

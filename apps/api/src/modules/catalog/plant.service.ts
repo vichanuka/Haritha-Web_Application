@@ -2,14 +2,17 @@ import fs from "fs";
 import path from "path";
 import type { AddPlantInput } from "@haritha/shared";
 import { UPLOADS_DIR } from "../../core/middleware/upload.js";
-import { PlantModel } from "./plant.model.js";
+import { uniqueSlug } from "../../core/slug.js";
+import { ACTIVE, PlantModel } from "./plant.model.js";
 
-export const listPlants = () => PlantModel.find({});
+/** Plants on sale (hidden plants are left out). */
+export const listPlants = () => PlantModel.find(ACTIVE);
 
 /** Saves a plant whose image is already in uploads/. Deletes the image if saving fails. */
 export const createPlant = async (input: AddPlantInput, imageFile: Express.Multer.File) => {
   try {
-    return await PlantModel.create({ ...input, image: imageFile.filename });
+    const slug = await uniqueSlug(input.name, (slug) => PlantModel.exists({ slug }));
+    return await PlantModel.create({ ...input, slug, image: imageFile.filename, images: [imageFile.filename] });
   } catch (error) {
     fs.unlink(imageFile.path, () => {});
     throw error;

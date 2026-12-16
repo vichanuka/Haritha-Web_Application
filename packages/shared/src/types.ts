@@ -38,6 +38,14 @@ export interface Plant {
   price: number;
   image: string;
   category: PlantCategory;
+  /** Set for every plant once the migration has run */
+  slug?: string;
+  images: string[];
+  /** null = not tracked */
+  stock: number | null;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface OrderItem {

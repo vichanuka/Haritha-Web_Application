@@ -1,7 +1,7 @@
 import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
 import type { PlaceOrderInput } from "@haritha/shared/schemas";
 import { HttpError } from "../../core/errors.js";
-import { PlantModel } from "../catalog/plant.model.js";
+import { ACTIVE, PlantModel } from "../catalog/plant.model.js";
 import type { OrderLine } from "./order.model.js";
 
 export interface PricedOrder {
@@ -17,7 +17,7 @@ export interface PricedOrder {
  * from the request; prices sent by the browser are never used.
  */
 export const priceOrder = async (requested: PlaceOrderInput["items"]): Promise<PricedOrder> => {
-  const plants = await PlantModel.find({ _id: { $in: requested.map((i) => i._id) } });
+  const plants = await PlantModel.find({ _id: { $in: requested.map((i) => i._id) }, ...ACTIVE });
   const plantsById = new Map(plants.map((p) => [p._id.toString(), p]));
 
   const items = requested.map((item): OrderLine => {
