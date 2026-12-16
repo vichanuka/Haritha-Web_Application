@@ -24,7 +24,7 @@ const{login}= useContext(StoreContext)
     }
     const onLogin= async (event)=>{
           event.preventDefault()
-          const path = currState === "Login" ? "/api/user/login" : "/api/user/register";
+          const path = currState === "Login" ? "/user/login" : "/user/register";
           const body = currState === "Login" ? { email: data.email, password: data.password } : data;
           try {
             const response = await api.post(path, body);

@@ -22,7 +22,7 @@ export const loginAs = async (role: UserRole = "customer") => {
   const user = await createUser({ role });
   const agent = request.agent(app);
   const res = await agent
-    .post("/api/user/login")
+    .post("/api/v1/user/login")
     .set("X-Client", role === "admin" ? "admin" : "web")
     .send({ email: user.email, password: PASSWORD });
   if (res.status !== 200) throw new Error(`login failed: ${res.status} ${res.body.message}`);

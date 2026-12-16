@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
   // Returns an error message, or null on success
   const login = async (email, password) => {
     try {
-      const res = await api.post("/api/user/login", { email, password });
+      const res = await api.post("/user/login", { email, password });
       if (!res.data.success) return res.data.message;
       setAccessToken(res.data.token);
       setUser(res.data.user);
@@ -35,7 +35,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await api.post("/api/user/logout").catch(() => {});
+    await api.post("/user/logout").catch(() => {});
     clear();
   };
 

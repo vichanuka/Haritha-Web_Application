@@ -10,10 +10,10 @@ type Call = (r: Client) => ReturnType<Client["get"]>;
 
 // Admin-only endpoints and what each kind of caller gets
 const adminCalls: [string, Call][] = [
-  ["POST /api/plant/add", (r) => r.post("/api/plant/add")],
-  ["POST /api/plant/remove", (r) => r.post("/api/plant/remove").send({ id: "0".repeat(24) })],
-  ["GET /api/order/list", (r) => r.get("/api/order/list")],
-  ["POST /api/order/status", (r) => r.post("/api/order/status").send({ orderId: "0".repeat(24), status: "Delivered" })],
+  ["POST /api/plant/add", (r) => r.post("/api/v1/plant/add")],
+  ["POST /api/plant/remove", (r) => r.post("/api/v1/plant/remove").send({ id: "0".repeat(24) })],
+  ["GET /api/order/list", (r) => r.get("/api/v1/order/list")],
+  ["POST /api/order/status", (r) => r.post("/api/v1/order/status").send({ orderId: "0".repeat(24), status: "Delivered" })],
 ];
 
 describe("admin-only routes", () => {
@@ -33,12 +33,12 @@ describe("admin-only routes", () => {
     const order = await orderModel.create({
       userId: "x", items: [{ name: "Mango", quantity: 1 }], amount: 270, address,
     });
-    const list = await request(app).get("/api/order/list").set(bearer(token));
+    const list = await request(app).get("/api/v1/order/list").set(bearer(token));
     expect(list.status).toBe(200);
     expect(list.body.data).toHaveLength(1);
 
     const update = await request(app)
-      .post("/api/order/status").set(bearer(token))
+      .post("/api/v1/order/status").set(bearer(token))
       .send({ orderId: order._id.toString(), status: "Out for Delivery" });
     expect(update.status).toBe(200);
     expect((await orderModel.findById(order._id))!.status).toBe("Out for Delivery");
@@ -47,11 +47,11 @@ describe("admin-only routes", () => {
   it("rejects an unknown status and an unknown order", async () => {
     const { token } = await loginAs("admin");
     const badStatus = await request(app)
-      .post("/api/order/status").set(bearer(token))
+      .post("/api/v1/order/status").set(bearer(token))
       .send({ orderId: "0".repeat(24), status: "Stolen" });
     expect(badStatus.status).toBe(400);
     const missing = await request(app)
-      .post("/api/order/status").set(bearer(token))
+      .post("/api/v1/order/status").set(bearer(token))
       .send({ orderId: "0".repeat(24), status: "Delivered" });
     expect(missing.status).toBe(404);
   });
@@ -59,14 +59,14 @@ describe("admin-only routes", () => {
   it("lets an admin remove a plant", async () => {
     const { token } = await loginAs("admin");
     const plant = await createPlant({ image: "does-not-exist.png" });
-    const res = await request(app).post("/api/plant/remove").set(bearer(token)).send({ id: plant._id.toString() });
+    const res = await request(app).post("/api/v1/plant/remove").set(bearer(token)).send({ id: plant._id.toString() });
     expect(res.status).toBe(200);
     expect(await plantModel.findById(plant._id)).toBeNull();
   });
 
   it("keeps the plant list public", async () => {
     await createPlant();
-    const res = await request(app).get("/api/plant/list");
+    const res = await request(app).get("/api/v1/plant/list");
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveLength(1);
   });

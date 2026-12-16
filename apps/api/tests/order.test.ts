@@ -25,7 +25,7 @@ describe("place order", () => {
     const guava = await createPlant({ name: "Guava", price: 45 });
 
     const res = await request(app)
-      .post("/api/order/place")
+      .post("/api/v1/order/place")
       .set(bearer(token))
       .send({
         address,
@@ -56,9 +56,9 @@ describe("place order", () => {
     const { token } = await loginAs();
     const plant = await createPlant();
     const body = { address, items: [{ _id: plant._id.toString(), quantity: 1 }] };
-    await request(app).post("/api/order/place").set(bearer(token)).send(body);
+    await request(app).post("/api/v1/order/place").set(bearer(token)).send(body);
     await new Promise((r) => setTimeout(r, 20));
-    await request(app).post("/api/order/place").set(bearer(token)).send(body);
+    await request(app).post("/api/v1/order/place").set(bearer(token)).send(body);
     const [a, b] = await orderModel.find().sort({ _id: 1 });
     expect(b.date.getTime()).toBeGreaterThan(a.date.getTime());
   });
@@ -66,18 +66,18 @@ describe("place order", () => {
   it("validates the request", async () => {
     const { token } = await loginAs();
     const plant = await createPlant();
-    const empty = await request(app).post("/api/order/place").set(bearer(token)).send({ address, items: [] });
+    const empty = await request(app).post("/api/v1/order/place").set(bearer(token)).send({ address, items: [] });
     expect(empty.status).toBe(400);
     const noAddress = await request(app)
-      .post("/api/order/place").set(bearer(token))
+      .post("/api/v1/order/place").set(bearer(token))
       .send({ items: [{ _id: plant._id.toString(), quantity: 1 }] });
     expect(noAddress.status).toBe(400);
     const badQty = await request(app)
-      .post("/api/order/place").set(bearer(token))
+      .post("/api/v1/order/place").set(bearer(token))
       .send({ address, items: [{ _id: plant._id.toString(), quantity: 0 }] });
     expect(badQty.status).toBe(400);
     const gone = await request(app)
-      .post("/api/order/place").set(bearer(token))
+      .post("/api/v1/order/place").set(bearer(token))
       .send({ address, items: [{ _id: "0".repeat(24), quantity: 1 }] });
     expect(gone.status).toBe(400);
     expect(createSession).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe("my orders", () => {
     const bob = await loginAs();
     await orderModel.create({ userId: alice.user._id.toString(), items: [], amount: 1, address });
     await orderModel.create({ userId: bob.user._id.toString(), items: [], amount: 2, address });
-    const res = await request(app).post("/api/order/userorders").set(bearer(alice.token));
+    const res = await request(app).post("/api/v1/order/userorders").set(bearer(alice.token));
     expect(res.status).toBe(200);
     expect(res.body.data.map((o: { amount: number }) => o.amount)).toEqual([1]);
   });

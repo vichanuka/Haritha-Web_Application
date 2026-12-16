@@ -11,7 +11,7 @@ const Verify = () => {
     const navigate = useNavigate();
 
     const verifyPayment = async () => {
-    const response = await api.post("/api/order/verify",{success,orderId});
+    const response = await api.post("/order/verify",{success,orderId});
     if (response.data.success) {
         navigate("/myorders");
     }

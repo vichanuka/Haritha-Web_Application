@@ -8,7 +8,7 @@ const List = ({url}) => {
     const [List,setList] = useState([]);
 
     const fetchList = async () => {
-    const response = await api.get("/api/plant/list");
+    const response = await api.get("/plant/list");
    
     if(response.data.success){
       setList(response.data.data)
@@ -19,7 +19,7 @@ const List = ({url}) => {
   }
 const removePlant = async (plant)=>{
     if (!window.confirm(`Remove "${plant.name}"? This cannot be undone.`)) return;
-    const response = await api.post("/api/plant/remove",{id:plant._id})
+    const response = await api.post("/plant/remove",{id:plant._id})
     await fetchList();
     if(response.data.success){
       toast.success(response.data.message)

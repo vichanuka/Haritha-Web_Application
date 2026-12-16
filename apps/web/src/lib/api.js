@@ -20,7 +20,7 @@ export const setSessionExpiredHandler = (handler) => {
 };
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: `${API_URL}/api/v1`,
   withCredentials: true,
   headers: { "X-Client": "web" },
   // 4xx responses resolve normally so callers can read { success, message };
@@ -33,7 +33,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-const AUTH_ROUTES = ["/api/user/login", "/api/user/register", "/api/user/refresh", "/api/user/logout"];
+const AUTH_ROUTES = ["/user/login", "/user/register", "/user/refresh", "/user/logout"];
 let refreshing = null;
 
 // Asks the API for a new access token using the refresh cookie.
@@ -41,7 +41,7 @@ let refreshing = null;
 export const refreshSession = async () => {
   if (!refreshing) {
     refreshing = api
-      .post("/api/user/refresh")
+      .post("/user/refresh")
       .then((res) => (res.data.success ? res.data : null))
       .catch(() => null)
       .finally(() => {

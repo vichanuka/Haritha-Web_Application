@@ -12,7 +12,7 @@ const MyOrders = () => {
     const [data,setData] = useState([]);
 
     const fetchOrders = async () => {
-        const response = await api.post("/api/order/userorders");
+        const response = await api.post("/order/userorders");
         if (response.data.success) setData(response.data.data);
       
     }

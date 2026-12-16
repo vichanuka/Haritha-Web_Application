@@ -17,14 +17,14 @@ const StoreContextProvider = (props) => {
     const addToCart = async(itemId) => {
         setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }))
         if (token) {
-            await api.post("/api/cart/add",{itemId})
+            await api.post("/cart/add",{itemId})
         }
     }
 
     const removeFromCart = async (itemId) => {
         setCartItems((prev) => ({ ...prev, [itemId]: Math.max((prev[itemId] || 0) - 1, 0) }));
         if (token) {
-            await api.post("/api/cart/remove",{itemId})
+            await api.post("/cart/remove",{itemId})
         }
     }
 
@@ -43,12 +43,12 @@ const StoreContextProvider = (props) => {
     }
 
     const fetchPlantList = async () => {
-        const response = await api.get("/api/plant/list");
+        const response = await api.get("/plant/list");
         if (response.data.success) setPlantList(response.data.data)
     }
 
     const loadCartData = async () => {
-        const response = await api.post("/api/cart/get");
+        const response = await api.post("/cart/get");
         setCartItems(response.data.success ? response.data.cartData || {} : {});
     }
 
@@ -68,7 +68,7 @@ const StoreContextProvider = (props) => {
     }
 
     const logout = async () => {
-        await api.post("/api/user/logout").catch(() => {});
+        await api.post("/user/logout").catch(() => {});
         clearSession();
     }
 

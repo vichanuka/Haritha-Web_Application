@@ -10,7 +10,7 @@ const Orders = () => {
   const [orders,setOrders] = useState([]);
 
   const fetchAllOrders = async()=>{
-      const response = await api.get("/api/order/list");
+      const response = await api.get("/order/list");
       if (response.data.success) {
         setOrders(response.data.data);
       }
@@ -19,7 +19,7 @@ const Orders = () => {
       }
   }
   const statusHandler = async (event,orderId) =>{
-    const response= await api.post("/api/order/status",{
+    const response= await api.post("/order/status",{
       orderId,
       status:event.target.value
     })

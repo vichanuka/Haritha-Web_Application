@@ -34,7 +34,7 @@ const placeOrder = async (event)=>{
       .map((item) => ({ _id: item._id, quantity: cartItems[item._id] }));
     setSubmitting(true);
     try {
-      const response = await api.post("/api/order/place", { address: data, items: orderItems });
+      const response = await api.post("/order/place", { address: data, items: orderItems });
       if (response.data.success) {
         window.location.replace(response.data.success_url);
         return;

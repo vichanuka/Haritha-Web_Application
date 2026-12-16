@@ -40,11 +40,17 @@ app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 app.use(sanitizeBody);
 
-app.use("/api/plant", plantRouter);
+// Versioned JSON API. A future breaking change goes under /api/v2 while /api/v1 keeps working.
+export const API_PREFIX = "/api/v1";
+const api = express.Router();
+api.use("/plant", plantRouter);
+api.use("/user", authRouter);
+api.use("/cart", cartRouter);
+api.use("/order", orderRouter);
+app.use(API_PREFIX, api);
+
+// Uploaded plant images (static files, not part of the versioned API)
 app.use("/images", express.static(UPLOADS_DIR, { fallthrough: false }));
-app.use("/api/user", authRouter);
-app.use("/api/cart", cartRouter);
-app.use("/api/order", orderRouter);
 
 app.get("/", (_req, res) => {
   res.send("API Working");

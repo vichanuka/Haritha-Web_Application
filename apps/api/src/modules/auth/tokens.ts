@@ -41,7 +41,7 @@ const cookieOptions = (): CookieOptions => ({
   httpOnly: true,
   secure: env.isProduction || env.COOKIE_SAMESITE === "none",
   sameSite: env.COOKIE_SAMESITE,
-  path: "/api/user",
+  path: "/api/v1/user",
 });
 
 export const issueRefreshToken = async (

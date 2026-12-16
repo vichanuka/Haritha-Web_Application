@@ -27,7 +27,7 @@ const addPlant = (
   fields: { name?: string; price?: string; category?: string } = {},
 ) =>
   request(app)
-    .post("/api/plant/add")
+    .post("/api/v1/plant/add")
     .set(bearer(token))
     .field("name", fields.name ?? "Rose")
     .field("description", "A flower")
