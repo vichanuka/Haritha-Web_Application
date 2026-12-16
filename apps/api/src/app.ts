@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { env } from "./core/env.js";
 import { errorHandler, notFound } from "./core/errors.js";
+import { healthRouter } from "./core/health.js";
 import { requestLogger } from "./core/logger.js";
 import { sanitizeBody } from "./core/middleware/sanitize.js";
 import { UPLOADS_DIR } from "./core/middleware/upload.js";
@@ -21,6 +22,8 @@ const app = express();
 app.set("trust proxy", env.TRUST_PROXY);
 app.disable("x-powered-by");
 
+// Before the request logger: health checks run every few seconds
+app.use(healthRouter);
 app.use(requestLogger);
 
 // Security headers. Images are loaded by the storefront and admin panel from

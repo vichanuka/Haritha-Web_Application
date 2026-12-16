@@ -21,3 +21,17 @@ describe("app", () => {
     expect(replaced.headers["x-request-id"]).not.toContain("bad");
   });
 });
+
+describe("health checks", () => {
+  it("/healthz reports the process is up", async () => {
+    const res = await request(app).get("/healthz");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: "ok" });
+  });
+
+  it("/readyz reports ready while the database is connected", async () => {
+    const res = await request(app).get("/readyz");
+    expect(res.status).toBe(200);
+    expect(res.body.checks.database).toBe("ok");
+  });
+});
