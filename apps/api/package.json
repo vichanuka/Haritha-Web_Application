@@ -7,9 +7,9 @@
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "lint": "eslint .",
-    "seed": "tsx seed/seed.js",
+    "seed": "tsx seed/seed.ts",
     "test": "vitest run",
-    "make-admin": "tsx scripts/make-admin.js",
+    "make-admin": "tsx scripts/make-admin.ts",
     "build": "tsup",
     "typecheck": "tsc --noEmit"
   },
