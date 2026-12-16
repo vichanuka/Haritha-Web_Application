@@ -10,6 +10,7 @@
     "seed": "tsx seed/seed.ts",
     "test": "vitest run",
     "make-admin": "tsx scripts/make-admin.ts",
+    "migrate": "tsx scripts/migrate.ts",
     "build": "tsup",
     "typecheck": "tsc --noEmit"
   },
