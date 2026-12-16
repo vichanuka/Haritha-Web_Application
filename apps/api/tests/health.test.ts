@@ -8,4 +8,16 @@ describe("app", () => {
     expect(res.status).toBe(200);
     expect(res.text).toBe("API Working");
   });
+
+  it("gives every response a request id", async () => {
+    const res = await request(app).get("/");
+    expect(res.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("keeps a safe incoming request id and replaces an unsafe one", async () => {
+    const kept = await request(app).get("/").set("X-Request-Id", "abc-123");
+    expect(kept.headers["x-request-id"]).toBe("abc-123");
+    const replaced = await request(app).get("/").set("X-Request-Id", "bad id <script>");
+    expect(replaced.headers["x-request-id"]).not.toContain("bad");
+  });
 });

@@ -25,6 +25,8 @@ const schema = z.object({
     .pipe(z.enum(["lax", "strict", "none"], "must be lax, strict or none")),
   // Number of proxies in front of the API (e.g. 1 on Render/Railway)
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // Optional: fatal, error, warn, info, debug, trace or silent (default depends on NODE_ENV)
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
 });
 
 const parsed = schema.safeParse(process.env);

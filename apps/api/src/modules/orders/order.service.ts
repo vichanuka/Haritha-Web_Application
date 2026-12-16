@@ -2,6 +2,7 @@ import type { OrderStatus } from "@haritha/shared/constants";
 import type { PlaceOrderInput } from "@haritha/shared/schemas";
 import { HttpError } from "../../core/errors.js";
 import { env } from "../../core/env.js";
+import { logger } from "../../core/logger.js";
 import { clearCart } from "../cart/cart.service.js";
 import { STRIPE_MIN_USD_CENTS } from "./currency.js";
 import { OrderModel } from "./order.model.js";
@@ -32,7 +33,7 @@ export const placeOrder = async (userId: string, input: PlaceOrderInput): Promis
     await clearCart(userId);
     return await createCheckoutSession(order._id.toString(), lines);
   } catch (error) {
-    console.error(error);
+    logger.error({ err: error, userId }, "Could not start the payment");
     throw new HttpError(500, "Could not start the payment. Please try again.");
   }
 };

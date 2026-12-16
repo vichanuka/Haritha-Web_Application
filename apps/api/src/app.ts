@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { env } from "./core/env.js";
 import { errorHandler, notFound } from "./core/errors.js";
+import { requestLogger } from "./core/logger.js";
 import { sanitizeBody } from "./core/middleware/sanitize.js";
 import { UPLOADS_DIR } from "./core/middleware/upload.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
@@ -19,6 +20,8 @@ const app = express();
 
 app.set("trust proxy", env.TRUST_PROXY);
 app.disable("x-powered-by");
+
+app.use(requestLogger);
 
 // Security headers. Images are loaded by the storefront and admin panel from
 // another origin, so cross-origin resource loading is allowed.

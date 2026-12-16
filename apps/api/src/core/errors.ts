@@ -26,7 +26,7 @@ interface MaybeHttpError {
  * Turns every error into { success: false, message } with a proper status code.
  * Internal details are logged, never sent to the client.
  */
-export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next) => {
   let status = 500;
   let message = "Something went wrong. Please try again.";
   const e = (err ?? {}) as MaybeHttpError;
@@ -52,6 +52,6 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next
     message = e.status === 404 ? "Not found" : "Bad request";
   }
 
-  if (status >= 500) console.error(err);
+  if (status >= 500) req.log.error({ err }, "Unhandled error");
   res.status(status).json({ success: false, message });
 };
