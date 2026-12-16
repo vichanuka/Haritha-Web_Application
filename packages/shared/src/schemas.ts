@@ -44,6 +44,12 @@ export const addressSchema = z.object({
   phone: z.string().trim().max(30, "Phone number is too long").optional().default(""),
 });
 
+/** An address saved on the account (for the address book at checkout) */
+export const savedAddressSchema = addressSchema.extend({
+  label: z.string().trim().max(40, "Label is too long").optional().default(""),
+  isDefault: z.boolean().optional().default(false),
+});
+
 export const placeOrderSchema = z.object({
   items: z
     .array(
@@ -83,6 +89,7 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CartItemInput = z.infer<typeof cartItemSchema>;
 export type Address = z.infer<typeof addressSchema>;
+export type SavedAddressInput = z.infer<typeof savedAddressSchema>;
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 export type AddPlantInput = z.infer<typeof addPlantSchema>;

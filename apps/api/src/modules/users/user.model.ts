@@ -1,6 +1,12 @@
-import mongoose, { Schema, type Model } from "mongoose";
+import mongoose, { Schema, type Model, type Types } from "mongoose";
 import { USER_ROLES, type UserRole } from "@haritha/shared/constants";
+import type { SavedAddressInput } from "@haritha/shared/schemas";
 import type { CartData } from "@haritha/shared/types";
+
+/** A delivery address kept on the account for faster checkout */
+export interface SavedAddress extends SavedAddressInput {
+  _id: Types.ObjectId;
+}
 
 export interface User {
   name: string;
@@ -11,9 +17,24 @@ export interface User {
   role: UserRole;
   /** plant id -> quantity */
   cartData: CartData;
+  addresses: SavedAddress[];
   createdAt?: Date;
   updatedAt?: Date;
 }
+
+const savedAddressSchema = new Schema<SavedAddress>({
+  label: { type: String, default: "" },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  email: { type: String, required: true },
+  street: { type: String, required: true },
+  city: { type: String, required: true },
+  state: { type: String, required: true },
+  zipcode: { type: String, required: true },
+  country: { type: String, required: true },
+  phone: { type: String, default: "" },
+  isDefault: { type: Boolean, default: false },
+});
 
 const userSchema = new Schema<User>(
   {
@@ -22,6 +43,7 @@ const userSchema = new Schema<User>(
     password: { type: String, required: true },
     role: { type: String, enum: USER_ROLES, default: "customer" },
     cartData: { type: Schema.Types.Mixed, default: {} },
+    addresses: { type: [savedAddressSchema], default: [] },
   },
   { minimize: false, timestamps: true },
 );

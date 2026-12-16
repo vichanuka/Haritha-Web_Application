@@ -1,4 +1,4 @@
-import type { Address } from "./schemas.js";
+import type { Address, SavedAddressInput } from "./schemas.js";
 import type { OrderStatus, PlantCategory, UserRole } from "./constants.js";
 
 // Shapes returned by the API (JSON: ids and dates are strings).
@@ -84,6 +84,11 @@ export interface Order {
 /** Public store settings */
 export interface StoreSettings {
   deliveryFeeLkr: number;
+}
+
+/** An address from the account's address book */
+export interface SavedAddress extends SavedAddressInput {
+  _id: string;
 }
 
 /** Cart: plant id -> quantity */
