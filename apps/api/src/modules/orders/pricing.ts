@@ -23,7 +23,13 @@ export const priceOrder = async (requested: PlaceOrderInput["items"]): Promise<P
   const items = requested.map((item): OrderLine => {
     const plant = plantsById.get(item._id);
     if (!plant) throw new HttpError(400, "Some items in your cart are no longer available");
-    return { _id: plant._id, name: plant.name, image: plant.image, price: plant.price, quantity: item.quantity };
+    return {
+      _id: plant._id,
+      name: plant.name,
+      image: plant.image,
+      price: plant.price,
+      quantity: item.quantity,
+    };
   });
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);

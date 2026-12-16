@@ -11,4 +11,5 @@ export const STRIPE_MIN_USD_CENTS = 50;
  * Converts a rupee amount to US cents (Stripe uses the smallest currency unit).
  * Example with LKR_PER_USD=300: Rs 120 -> 0.40 USD -> 40 cents.
  */
-export const lkrToUsdCents = (lkr: number): number => Math.max(1, Math.round((lkr / env.LKR_PER_USD) * 100));
+export const lkrToUsdCents = (lkr: number): number =>
+  Math.max(1, Math.round((lkr / env.LKR_PER_USD) * 100));

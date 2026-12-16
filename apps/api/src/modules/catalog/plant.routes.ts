@@ -8,5 +8,13 @@ import { addPlant, listPlant, removePlant } from "./plant.controller.js";
 export const plantRouter = Router();
 
 plantRouter.get("/list", listPlant);
-plantRouter.post("/add", requireAuth, requireAdmin, uploadImage, verifyImage, validate(addPlantSchema), addPlant);
+plantRouter.post(
+  "/add",
+  requireAuth,
+  requireAdmin,
+  uploadImage,
+  verifyImage,
+  validate(addPlantSchema),
+  addPlant,
+);
 plantRouter.post("/remove", requireAuth, requireAdmin, validate(removePlantSchema), removePlant);

@@ -38,11 +38,15 @@ const plantSchema = new Schema<Plant>(
 );
 
 // Unique only where a slug is set, so plants saved before the migration do not clash
-plantSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: { slug: { $type: "string" } } });
+plantSchema.index(
+  { slug: 1 },
+  { unique: true, partialFilterExpression: { slug: { $type: "string" } } },
+);
 plantSchema.index({ category: 1 });
 
 export const PlantModel: Model<Plant> =
-  (mongoose.models.plant as Model<Plant> | undefined) ?? mongoose.model<Plant>("plant", plantSchema);
+  (mongoose.models.plant as Model<Plant> | undefined) ??
+  mongoose.model<Plant>("plant", plantSchema);
 
 /** Plants the storefront may show and sell. Plants saved before isActive existed count as active. */
 export const ACTIVE = { isActive: { $ne: false } } as const;

@@ -16,7 +16,12 @@ const schema = z.object({
   CORS_ORIGINS: z
     .string()
     .default("http://localhost:5173,http://localhost:5174")
-    .transform((v) => v.split(",").map((o) => o.trim()).filter(Boolean)),
+    .transform((v) =>
+      v
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean),
+    ),
   // "none" is needed only when the frontend and API are on different sites
   COOKIE_SAMESITE: z
     .string()

@@ -1,36 +1,36 @@
-.navbar{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 4%;
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 4%;
 }
-.navbar .logo{
-    width:max(10%,80px);
-}
-
-.navbar .profile{
-    width: 40px;
+.navbar .logo {
+  width: max(10%, 80px);
 }
 
-.navbar-user{
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.navbar .profile {
+  width: 40px;
 }
-.navbar-user-name{
-    font-size: 14px;
-    color: #4b5b51;
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.navbar-logout{
-    border: 1px solid #085229;
-    background: transparent;
-    color: #085229;
-    padding: 6px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
+.navbar-user-name {
+  font-size: 14px;
+  color: #4b5b51;
 }
-.navbar-logout:hover{
-    background: #085229;
-    color: #fff;
+.navbar-logout {
+  border: 1px solid #085229;
+  background: transparent;
+  color: #085229;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.navbar-logout:hover {
+  background: #085229;
+  color: #fff;
 }

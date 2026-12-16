@@ -35,7 +35,10 @@ export const totalUsdCents = (lines: LineItem[]): number =>
   lines.reduce((sum, l) => sum + (l.price_data?.unit_amount ?? 0) * (l.quantity ?? 1), 0);
 
 /** Returns the Stripe checkout URL for the order. */
-export const createCheckoutSession = async (orderId: string, lines: LineItem[]): Promise<string | null> => {
+export const createCheckoutSession = async (
+  orderId: string,
+  lines: LineItem[],
+): Promise<string | null> => {
   const session = await stripe.checkout.sessions.create({
     line_items: lines,
     mode: "payment",

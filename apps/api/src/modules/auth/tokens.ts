@@ -24,9 +24,13 @@ export interface AccessTokenPayload {
 }
 
 export const signAccessToken = (user: { _id: Types.ObjectId | string; role: UserRole }): string =>
-  jwt.sign({ id: user._id.toString(), role: user.role } satisfies AccessTokenPayload, env.JWT_SECRET, {
-    expiresIn: ACCESS_TOKEN_TTL,
-  });
+  jwt.sign(
+    { id: user._id.toString(), role: user.role } satisfies AccessTokenPayload,
+    env.JWT_SECRET,
+    {
+      expiresIn: ACCESS_TOKEN_TTL,
+    },
+  );
 
 /** Throws if the token is invalid or expired. */
 export const verifyAccessToken = (token: string): AccessTokenPayload =>
@@ -35,7 +39,8 @@ export const verifyAccessToken = (token: string): AccessTokenPayload =>
 const hash = (token: string): string => crypto.createHash("sha256").update(token).digest("hex");
 
 /** The X-Client header says which app is calling: "admin" or "web" (default). */
-export const clientOf = (req: Request): AuthClient => (req.get("x-client") === "admin" ? "admin" : "web");
+export const clientOf = (req: Request): AuthClient =>
+  req.get("x-client") === "admin" ? "admin" : "web";
 
 const cookieOptions = (): CookieOptions => ({
   httpOnly: true,

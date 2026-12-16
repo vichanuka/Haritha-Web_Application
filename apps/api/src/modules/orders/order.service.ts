@@ -14,7 +14,10 @@ import { priceOrder } from "./pricing.js";
  * Prices the order on the server, saves it, empties the cart and returns the
  * Stripe checkout URL.
  */
-export const placeOrder = async (userId: string, input: PlaceOrderInput): Promise<string | null> => {
+export const placeOrder = async (
+  userId: string,
+  input: PlaceOrderInput,
+): Promise<string | null> => {
   const { items, subtotal, amount } = await priceOrder(input.items);
   const lines = buildLineItems(items);
   const chargedUsdCents = totalUsdCents(lines);
@@ -53,7 +56,10 @@ export const updateStatus = async (orderId: string, status: OrderStatus): Promis
   const order = await OrderModel.findById(orderId).select("status");
   if (!order) return false;
   if (order.status !== status) {
-    await OrderModel.updateOne({ _id: orderId }, { status, $push: { statusHistory: { status, at: new Date() } } });
+    await OrderModel.updateOne(
+      { _id: orderId },
+      { status, $push: { statusHistory: { status, at: new Date() } } },
+    );
   }
   return true;
 };

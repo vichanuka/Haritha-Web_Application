@@ -6,7 +6,8 @@ import { createUser, loginAs, bearer, PASSWORD } from "./helpers.js";
 
 const setCookies = (res: { headers: Record<string, unknown> }) =>
   (res.headers["set-cookie"] as string[] | undefined) ?? [];
-const cookieNames = (res: { headers: Record<string, unknown> }) => setCookies(res).map((c) => c.split("=")[0]);
+const cookieNames = (res: { headers: Record<string, unknown> }) =>
+  setCookies(res).map((c) => c.split("=")[0]);
 
 describe("register", () => {
   it("creates a customer, returns an access token and sets an httpOnly refresh cookie", async () => {
@@ -55,8 +56,12 @@ describe("register", () => {
 describe("login", () => {
   it("uses the same message for an unknown email and a wrong password", async () => {
     const user = await createUser();
-    const wrongPw = await request(app).post("/api/v1/user/login").send({ email: user.email, password: "nope-nope" });
-    const unknown = await request(app).post("/api/v1/user/login").send({ email: "nobody@example.com", password: "nope-nope" });
+    const wrongPw = await request(app)
+      .post("/api/v1/user/login")
+      .send({ email: user.email, password: "nope-nope" });
+    const unknown = await request(app)
+      .post("/api/v1/user/login")
+      .send({ email: "nobody@example.com", password: "nope-nope" });
     expect(wrongPw.status).toBe(401);
     expect(unknown.status).toBe(401);
     expect(wrongPw.body.message).toBe(unknown.body.message);
@@ -93,8 +98,12 @@ describe("login", () => {
 describe("refresh and logout", () => {
   it("issues a new access token from the refresh cookie and rotates the cookie", async () => {
     const user = await createUser();
-    const login = await request(app).post("/api/v1/user/login").send({ email: user.email, password: PASSWORD });
-    const cookie = setCookies(login).find((c) => c.startsWith("haritha_rt="))!.split(";")[0]!;
+    const login = await request(app)
+      .post("/api/v1/user/login")
+      .send({ email: user.email, password: PASSWORD });
+    const cookie = setCookies(login)
+      .find((c) => c.startsWith("haritha_rt="))!
+      .split(";")[0]!;
 
     const first = await request(app).post("/api/v1/user/refresh").set("Cookie", cookie);
     expect(first.status).toBe(200);

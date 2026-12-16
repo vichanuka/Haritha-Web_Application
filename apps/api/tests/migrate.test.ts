@@ -23,15 +23,30 @@ beforeEach(async () => {
   ]);
   await col("orders").insertMany([
     {
-      userId: "u1", amount: 390, address, status: "Delivered", date: new Date("2025-02-01"), payment: true,
+      userId: "u1",
+      amount: 390,
+      address,
+      status: "Delivered",
+      date: new Date("2025-02-01"),
+      payment: true,
       items: [{ name: "Mango", price: 120, quantity: 2 }],
     },
     {
-      userId: "u1", amount: 195, address, status: "Order Processing", date: oldDate, payment: false,
+      userId: "u1",
+      amount: 195,
+      address,
+      status: "Order Processing",
+      date: oldDate,
+      payment: false,
       items: [{ name: "Guava", price: "45", quantity: 1 }],
     },
   ]);
-  await col("users").insertOne({ name: "Old", email: "old@example.com", password: "x", cartData: {} });
+  await col("users").insertOne({
+    name: "Old",
+    email: "old@example.com",
+    password: "x",
+    cartData: {},
+  });
 });
 
 describe("migrations", () => {
@@ -50,7 +65,9 @@ describe("migrations", () => {
 
     const categories = await col("categories").find().toArray();
     expect(categories.map((c) => c.name)).toContain("Legacy Category");
-    expect(categories.find((c) => c.name === "Fruit Plants(Local)")?.slug).toBe("fruit-plants-local");
+    expect(categories.find((c) => c.name === "Fruit Plants(Local)")?.slug).toBe(
+      "fruit-plants-local",
+    );
 
     const plants = await col("plants").find().sort({ _id: 1 }).toArray();
     expect(plants.map((p) => p.slug)).toEqual(["gotukola", "gotukola-2", "odd-one"]);

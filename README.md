@@ -2,11 +2,11 @@
 
 An online plant shop with three parts:
 
-| Folder | What it is | Default URL |
-|---|---|---|
-| `apps/api` | REST API (Express 5, MongoDB/Mongoose, Stripe) | http://localhost:4000 |
-| `apps/web` | Customer storefront (React 19 + Vite) | http://localhost:5173 |
-| `apps/admin` | Admin panel (React 19 + Vite) | http://localhost:5174 |
+| Folder       | What it is                                     | Default URL           |
+| ------------ | ---------------------------------------------- | --------------------- |
+| `apps/api`   | REST API (Express 5, MongoDB/Mongoose, Stripe) | http://localhost:4000 |
+| `apps/web`   | Customer storefront (React 19 + Vite)          | http://localhost:5173 |
+| `apps/admin` | Admin panel (React 19 + Vite)                  | http://localhost:5174 |
 
 ## Requirements
 
@@ -54,17 +54,18 @@ npm run dev:admin   # admin panel
 
 ## Scripts
 
-| Command | Does |
-|---|---|
-| `npm run lint` | ESLint on all three apps |
-| `npm test` | Tests for every app (in-memory MongoDB, Stripe mocked; first run downloads MongoDB) |
-| `npm run build` | Production build of both frontends |
-| `npm run format:check` / `npm run format` | Check / apply Prettier formatting |
+| Command                                   | Does                                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run lint`                            | ESLint on all three apps                                                            |
+| `npm test`                                | Tests for every app (in-memory MongoDB, Stripe mocked; first run downloads MongoDB) |
+| `npm run build`                           | Production build of both frontends                                                  |
+| `npm run format:check` / `npm run format` | Check / apply Prettier formatting                                                   |
 
 ## Notes
 
 - Uploaded product images are saved to `apps/api/uploads/` and are **not** stored in git.
 - Never commit `.env` files. Only the `.env.example` files are tracked.
+
 ## How login works
 
 - **Access token:** a 15-minute JWT, kept in browser memory and sent as `Authorization: Bearer <token>`.

@@ -9,14 +9,18 @@ import { env } from "./env.js";
  * viewer), readable colored output in development, silent in tests.
  */
 export const logger = pino({
-  level: env.LOG_LEVEL ?? (env.NODE_ENV === "test" ? "silent" : env.isProduction ? "info" : "debug"),
+  level:
+    env.LOG_LEVEL ?? (env.NODE_ENV === "test" ? "silent" : env.isProduction ? "info" : "debug"),
   // Never write credentials to the logs
   redact: {
     paths: ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'],
     censor: "[redacted]",
   },
   ...(env.NODE_ENV === "development" && {
-    transport: { target: "pino-pretty", options: { translateTime: "SYS:HH:MM:ss", ignore: "pid,hostname" } },
+    transport: {
+      target: "pino-pretty",
+      options: { translateTime: "SYS:HH:MM:ss", ignore: "pid,hostname" },
+    },
   }),
 });
 
@@ -35,10 +39,15 @@ export const requestLogger = pinoHttp({
     res.setHeader("X-Request-Id", id);
     return id;
   },
-  customLogLevel: (_req, res, err) => (err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info"),
+  customLogLevel: (_req, res, err) =>
+    err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info",
   // Keep request lines short: method, url and id are enough
   serializers: {
-    req: (req: { id: string; method: string; url: string }) => ({ id: req.id, method: req.method, url: req.url }),
+    req: (req: { id: string; method: string; url: string }) => ({
+      id: req.id,
+      method: req.method,
+      url: req.url,
+    }),
     res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
   },
 });

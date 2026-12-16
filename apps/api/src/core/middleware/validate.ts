@@ -17,7 +17,9 @@ export const validate =
         field: i.path.join("."),
         message: i.message,
       }));
-      res.status(400).json({ success: false, message: errors[0]?.message ?? "Invalid request", errors });
+      res
+        .status(400)
+        .json({ success: false, message: errors[0]?.message ?? "Invalid request", errors });
       return;
     }
     req.body = result.data;

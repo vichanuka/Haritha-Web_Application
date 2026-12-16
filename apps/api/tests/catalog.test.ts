@@ -25,7 +25,10 @@ describe("categories", () => {
     ]);
     const res = await request(app).get("/api/v1/category/list");
     expect(res.status).toBe(200);
-    expect(res.body.data.map((c: { slug: string }) => c.slug)).toEqual(["fruit-plants-local", "flowering-plants"]);
+    expect(res.body.data.map((c: { slug: string }) => c.slug)).toEqual([
+      "fruit-plants-local",
+      "flowering-plants",
+    ]);
   });
 });
 
@@ -71,7 +74,11 @@ describe("plants", () => {
 
   it("treats plants saved before isActive existed as active", async () => {
     await PlantModel.collection.insertOne({
-      name: "Legacy", description: "d", price: 10, image: "x.png", category: "Fruit Plants(Local)",
+      name: "Legacy",
+      description: "d",
+      price: 10,
+      image: "x.png",
+      category: "Fruit Plants(Local)",
     });
     const list = await request(app).get("/api/v1/plant/list");
     expect(list.body.data).toHaveLength(1);

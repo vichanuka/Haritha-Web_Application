@@ -18,7 +18,11 @@ if (!mongoUri) {
 
 try {
   await mongoose.connect(mongoUri);
-  const user = await UserModel.findOneAndUpdate({ email }, { role: "admin" }, { returnDocument: "after" });
+  const user = await UserModel.findOneAndUpdate(
+    { email },
+    { role: "admin" },
+    { returnDocument: "after" },
+  );
   if (!user) {
     console.error(`No account found for ${email}. Register it in the storefront first.`);
     process.exitCode = 1;

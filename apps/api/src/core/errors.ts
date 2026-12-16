@@ -36,7 +36,8 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
     message = err.message;
   } else if (err instanceof multer.MulterError) {
     status = 400;
-    message = err.code === "LIMIT_FILE_SIZE" ? "Image must be 2 MB or smaller" : "Invalid file upload";
+    message =
+      err.code === "LIMIT_FILE_SIZE" ? "Image must be 2 MB or smaller" : "Invalid file upload";
   } else if (e.type === "entity.parse.failed") {
     status = 400;
     message = "Invalid JSON in request body";

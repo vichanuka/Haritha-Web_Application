@@ -11,7 +11,10 @@ export const addItem = async (userId: string, itemId: string): Promise<void> => 
   if (!(await PlantModel.exists({ _id: itemId }))) {
     throw new HttpError(404, "This plant is no longer available");
   }
-  const result = await UserModel.updateOne({ _id: userId }, { $inc: { [`cartData.${itemId}`]: 1 } });
+  const result = await UserModel.updateOne(
+    { _id: userId },
+    { $inc: { [`cartData.${itemId}`]: 1 } },
+  );
   if (result.matchedCount === 0) throw new HttpError(401, "Please log in");
 };
 

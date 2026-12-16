@@ -13,7 +13,9 @@ export const requireAuth: RequestHandler = (req, res, next) => {
     req.user = { id: payload.id, role: payload.role };
     next();
   } catch {
-    res.status(401).json({ success: false, message: "Your session has expired, please log in again" });
+    res
+      .status(401)
+      .json({ success: false, message: "Your session has expired, please log in again" });
   }
 };
 

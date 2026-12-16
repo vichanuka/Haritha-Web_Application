@@ -12,7 +12,12 @@ export const listPlants = () => PlantModel.find(ACTIVE);
 export const createPlant = async (input: AddPlantInput, imageFile: Express.Multer.File) => {
   try {
     const slug = await uniqueSlug(input.name, (slug) => PlantModel.exists({ slug }));
-    return await PlantModel.create({ ...input, slug, image: imageFile.filename, images: [imageFile.filename] });
+    return await PlantModel.create({
+      ...input,
+      slug,
+      image: imageFile.filename,
+      images: [imageFile.filename],
+    });
   } catch (error) {
     fs.unlink(imageFile.path, () => {});
     throw error;

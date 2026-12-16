@@ -20,7 +20,10 @@ export const UPLOADS_DIR = "uploads";
 const storage = multer.diskStorage({
   destination: UPLOADS_DIR,
   filename: (_req, file, cb) =>
-    cb(null, `${crypto.randomUUID()}${isImageMime(file.mimetype) ? EXTENSIONS[file.mimetype] : ""}`),
+    cb(
+      null,
+      `${crypto.randomUUID()}${isImageMime(file.mimetype) ? EXTENSIONS[file.mimetype] : ""}`,
+    ),
 });
 
 export const uploadImage = multer({

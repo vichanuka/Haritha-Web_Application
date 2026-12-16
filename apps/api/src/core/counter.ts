@@ -6,10 +6,14 @@ interface Counter {
   seq: number;
 }
 
-const counterSchema = new Schema<Counter>({ _id: { type: String }, seq: { type: Number, default: 0 } });
+const counterSchema = new Schema<Counter>({
+  _id: { type: String },
+  seq: { type: Number, default: 0 },
+});
 
 export const CounterModel: Model<Counter> =
-  (mongoose.models.counter as Model<Counter> | undefined) ?? mongoose.model<Counter>("counter", counterSchema);
+  (mongoose.models.counter as Model<Counter> | undefined) ??
+  mongoose.model<Counter>("counter", counterSchema);
 
 /** The next number in the sequence: 1, 2, 3... Safe under concurrent calls. */
 export const nextSequence = async (name: string): Promise<number> => {

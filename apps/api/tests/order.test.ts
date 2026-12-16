@@ -45,11 +45,13 @@ describe("place order", () => {
     expect(order.chargedUsd).toBe(1.45);
 
     const lines = createSession.mock.calls[0]![0].line_items;
-    expect(lines.map((l) => [l.price_data.currency, l.price_data.unit_amount, l.quantity])).toEqual([
-      ["usd", 40, 2],
-      ["usd", 15, 1],
-      ["usd", 50, 1],
-    ]);
+    expect(lines.map((l) => [l.price_data.currency, l.price_data.unit_amount, l.quantity])).toEqual(
+      [
+        ["usd", 40, 2],
+        ["usd", 15, 1],
+        ["usd", 50, 1],
+      ],
+    );
   });
 
   it("gives each order its own date", async () => {
@@ -66,18 +68,24 @@ describe("place order", () => {
   it("validates the request", async () => {
     const { token } = await loginAs();
     const plant = await createPlant();
-    const empty = await request(app).post("/api/v1/order/place").set(bearer(token)).send({ address, items: [] });
+    const empty = await request(app)
+      .post("/api/v1/order/place")
+      .set(bearer(token))
+      .send({ address, items: [] });
     expect(empty.status).toBe(400);
     const noAddress = await request(app)
-      .post("/api/v1/order/place").set(bearer(token))
+      .post("/api/v1/order/place")
+      .set(bearer(token))
       .send({ items: [{ _id: plant._id.toString(), quantity: 1 }] });
     expect(noAddress.status).toBe(400);
     const badQty = await request(app)
-      .post("/api/v1/order/place").set(bearer(token))
+      .post("/api/v1/order/place")
+      .set(bearer(token))
       .send({ address, items: [{ _id: plant._id.toString(), quantity: 0 }] });
     expect(badQty.status).toBe(400);
     const gone = await request(app)
-      .post("/api/v1/order/place").set(bearer(token))
+      .post("/api/v1/order/place")
+      .set(bearer(token))
       .send({ address, items: [{ _id: "0".repeat(24), quantity: 1 }] });
     expect(gone.status).toBe(400);
     expect(createSession).not.toHaveBeenCalled();
@@ -118,7 +126,9 @@ describe("order records", () => {
     const plant = await createPlant();
     const body = { address, items: [{ _id: plant._id.toString(), quantity: 1 }] };
     await Promise.all(
-      Array.from({ length: 5 }, () => request(app).post("/api/v1/order/place").set(bearer(token)).send(body)),
+      Array.from({ length: 5 }, () =>
+        request(app).post("/api/v1/order/place").set(bearer(token)).send(body),
+      ),
     );
     const numbers = (await orderModel.find()).map((o) => o.orderNumber);
     expect(new Set(numbers).size).toBe(5);

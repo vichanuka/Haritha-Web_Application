@@ -23,7 +23,9 @@ if (!mongoUri) {
   process.exit(1);
 }
 
-const plants: Pick<Plant, "name" | "description" | "price" | "image" | "category">[] = JSON.parse(fs.readFileSync(path.join(here, "plants.json"), "utf8"));
+const plants: Pick<Plant, "name" | "description" | "price" | "image" | "category">[] = JSON.parse(
+  fs.readFileSync(path.join(here, "plants.json"), "utf8"),
+);
 
 const main = async () => {
   await mongoose.connect(mongoUri);

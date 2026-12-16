@@ -7,7 +7,10 @@ import { PlantModel as plantModel, type Plant } from "../src/modules/catalog/pla
 
 export const PASSWORD = "correct-horse-battery";
 
-export const createUser = async ({ role = "customer", email }: { role?: UserRole; email?: string } = {}) => {
+export const createUser = async ({
+  role = "customer",
+  email,
+}: { role?: UserRole; email?: string } = {}) => {
   const user = await userModel.create({
     name: role === "admin" ? "Admin" : "Customer",
     email: email || `${role}-${Math.random().toString(36).slice(2)}@example.com`,

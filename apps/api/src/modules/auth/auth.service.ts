@@ -19,7 +19,10 @@ export const toPublicUser = (user: User): PublicUser => ({
   role: user.role,
 });
 
-export const login = async ({ email, password }: LoginInput, client: AuthClient): Promise<UserDocument> => {
+export const login = async (
+  { email, password }: LoginInput,
+  client: AuthClient,
+): Promise<UserDocument> => {
   const user = await UserModel.findOne({ email });
   if (!user || !(await bcrypt.compare(password, user.password))) {
     throw new HttpError(401, INVALID_LOGIN);
@@ -42,7 +45,10 @@ export const register = async ({ name, email, password }: RegisterInput): Promis
  * Validates the refresh cookie and consumes it (it can be used only once).
  * Returns the user to start a new session for, or null if the session is invalid.
  */
-export const consumeRefreshToken = async (req: Request, client: AuthClient): Promise<UserDocument | null> => {
+export const consumeRefreshToken = async (
+  req: Request,
+  client: AuthClient,
+): Promise<UserDocument | null> => {
   const stored = await findRefreshToken(req, client);
   if (!stored) return null;
   await stored.deleteOne();

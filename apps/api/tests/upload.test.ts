@@ -48,7 +48,12 @@ describe("plant image upload", () => {
 
   it("rejects a non-image disguised as a PNG and deletes the file", async () => {
     const { token } = await loginAs("admin");
-    const res = await addPlant(token, Buffer.from("<script>alert(1)</script>"), "x.png", "image/png");
+    const res = await addPlant(
+      token,
+      Buffer.from("<script>alert(1)</script>"),
+      "x.png",
+      "image/png",
+    );
     expect(res.status).toBe(400);
     expect(newUploads()).toEqual([]);
   });

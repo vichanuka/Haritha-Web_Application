@@ -12,7 +12,11 @@ const startSession = async (
   status = 200,
 ): Promise<void> => {
   await issueRefreshToken(res, user._id, client);
-  const body: SessionResponse = { success: true, token: signAccessToken(user), user: auth.toPublicUser(user) };
+  const body: SessionResponse = {
+    success: true,
+    token: signAccessToken(user),
+    user: auth.toPublicUser(user),
+  };
   res.status(status).json(body);
 };
 
