@@ -10,6 +10,7 @@ import { sanitizeBody } from "./core/middleware/sanitize.js";
 import { UPLOADS_DIR } from "./core/middleware/upload.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { cartRouter } from "./modules/cart/cart.routes.js";
+import { categoryRouter } from "./modules/catalog/category.routes.js";
 import { plantRouter } from "./modules/catalog/plant.routes.js";
 import { orderRouter } from "./modules/orders/order.routes.js";
 
@@ -44,6 +45,7 @@ app.use(sanitizeBody);
 export const API_PREFIX = "/api/v1";
 const api = express.Router();
 api.use("/plant", plantRouter);
+api.use("/category", categoryRouter);
 api.use("/user", authRouter);
 api.use("/cart", cartRouter);
 api.use("/order", orderRouter);

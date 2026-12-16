@@ -24,6 +24,13 @@ export interface SessionResponse extends ApiSuccess {
   user: PublicUser;
 }
 
+export interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+}
+
 export interface Plant {
   _id: string;
   name: string;
