@@ -1,11 +1,12 @@
-import React from "react";
-import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
+import React, { useContext } from "react";
+import { StoreContext } from "../../context/StoreContext";
 import "./OrderSummary.css";
 import { formatLKR } from "../../lib/format";
 
 /** Subtotal, delivery and total. The server recalculates all of these when the order is placed. */
 const OrderSummary = ({ subtotal, itemCount, children }) => {
-  const delivery = subtotal > 0 ? DELIVERY_FEE_LKR : 0;
+  const { deliveryFee } = useContext(StoreContext);
+  const delivery = subtotal > 0 ? deliveryFee : 0;
   return (
     <aside className="order-summary" aria-labelledby="order-summary-title">
       <h2 id="order-summary-title">Order summary</h2>
@@ -18,7 +19,7 @@ const OrderSummary = ({ subtotal, itemCount, children }) => {
         </div>
         <div>
           <dt>Delivery</dt>
-          <dd>{formatLKR(delivery)}</dd>
+          <dd>{delivery === 0 && subtotal > 0 ? "Free" : formatLKR(delivery)}</dd>
         </div>
         <div className="order-summary-total">
           <dt>Total</dt>

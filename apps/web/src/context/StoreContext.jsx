@@ -1,4 +1,5 @@
 import { createContext, useState, useEffect, useCallback } from "react";
+import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
 import api, { API_URL, refreshSession, setAccessToken, setSessionExpiredHandler } from "../lib/api";
 // eslint-disable-next-line react-refresh/only-export-components
 export const StoreContext = createContext(null);
@@ -13,6 +14,8 @@ const StoreContextProvider = (props) => {
   const [authReady, setAuthReady] = useState(false);
   const [plant_list, setPlantList] = useState([]);
   const [categories, setCategories] = useState([]);
+  // Set by the admin; the default shows until the settings have loaded
+  const [deliveryFee, setDeliveryFee] = useState(DELIVERY_FEE_LKR);
   // true while the plant list is loading; error message if it could not be loaded
   const [plantsLoading, setPlantsLoading] = useState(true);
   const [plantsError, setPlantsError] = useState("");
@@ -83,6 +86,16 @@ const StoreContextProvider = (props) => {
     }
   };
 
+  const fetchSettings = async () => {
+    try {
+      const response = await api.get("/settings");
+      const fee = response.data.data?.deliveryFeeLkr;
+      if (typeof fee === "number") setDeliveryFee(fee);
+    } catch {
+      // Keep the default; the server charges the real fee at checkout anyway
+    }
+  };
+
   const loadCartData = async () => {
     const response = await api.post("/cart/get");
     setCartItems(response.data.success ? response.data.cartData || {} : {});
@@ -114,7 +127,7 @@ const StoreContextProvider = (props) => {
 
     async function loadData() {
       try {
-        await Promise.all([fetchPlantList(), fetchCategories()]);
+        await Promise.all([fetchPlantList(), fetchCategories(), fetchSettings()]);
         // The refresh cookie (if any) tells us whether the visitor is logged in.
         const session = await refreshSession();
         if (session) {
@@ -138,6 +151,7 @@ const StoreContextProvider = (props) => {
     plantsError,
     reloadPlants: fetchPlantList,
     categories,
+    deliveryFee,
     cartItems,
     setCartItems,
     addToCart,

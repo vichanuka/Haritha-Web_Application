@@ -1,6 +1,5 @@
 import React, { useContext, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
 import "./PlantDetail.css";
 import { StoreContext } from "../../context/StoreContext";
 import { formatLKR } from "../../lib/format";
@@ -21,6 +20,7 @@ const PlantDetail = () => {
     addToCart,
     removeFromCart,
     url,
+    deliveryFee,
   } = useContext(StoreContext);
 
   // Plants saved before slugs existed can still be opened by id
@@ -128,8 +128,10 @@ const PlantDetail = () => {
 
           <ul className="plant-detail-perks">
             <li>
-              <Icon name="truck" size={20} /> Delivery across Sri Lanka for{" "}
-              {formatLKR(DELIVERY_FEE_LKR)}
+              <Icon name="truck" size={20} />{" "}
+              {deliveryFee === 0
+                ? "Free delivery across Sri Lanka"
+                : `Delivery across Sri Lanka for ${formatLKR(deliveryFee)}`}
             </li>
             <li>
               <Icon name="leaf" size={20} /> Healthy plants, packed with care
