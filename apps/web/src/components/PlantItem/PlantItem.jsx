@@ -1,16 +1,18 @@
 import React, { useContext } from "react";
+import { Link } from "react-router-dom";
 import "./PlantItem.css";
 import { StoreContext } from "../../context/StoreContext";
 import { formatLKR } from "../../lib/format";
 import Icon from "../Icon/Icon";
 
-const PlantItem = ({ id, name, price, description, image, category }) => {
+const PlantItem = ({ id, slug, name, price, description, image, category }) => {
   const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
   const quantity = cartItems[id] || 0;
+  const href = `/plant/${slug || id}`;
 
   return (
     <article className="plant-item">
-      <div className="plant-item-img-container">
+      <Link to={href} className="plant-item-img-container" tabIndex={-1} aria-hidden="true">
         <img
           className="plant-item-image"
           src={`${url}/images/${image}`}
@@ -18,12 +20,14 @@ const PlantItem = ({ id, name, price, description, image, category }) => {
           loading="lazy"
           decoding="async"
         />
-      </div>
+      </Link>
       <div className="plant-item-info">
         {category && (
           <p className="plant-item-category">{category.replace(/\s*\(Local\)\s*$/, "")}</p>
         )}
-        <h3 className="plant-item-name">{name}</h3>
+        <h3 className="plant-item-name">
+          <Link to={href}>{name}</Link>
+        </h3>
         <p className="plant-item-desc">{description}</p>
         <div className="plant-item-footer">
           <p className="plant-item-price">{formatLKR(price)}</p>

@@ -130,6 +130,7 @@ const PlantDisplay = ({ category, setCategory }) => {
             <li key={item._id}>
               <PlantItem
                 id={item._id}
+                slug={item.slug}
                 name={item.name}
                 description={item.description}
                 price={item.price}

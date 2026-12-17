@@ -16,6 +16,7 @@
   transform: translateY(-2px);
 }
 .plant-item-img-container {
+  display: block;
   background: var(--color-surface);
 }
 .plant-item-image {
@@ -40,6 +41,9 @@
 .plant-item-name {
   font-size: var(--text-lg);
   font-weight: 600;
+}
+.plant-item-name a:hover {
+  color: var(--color-primary);
 }
 .plant-item-desc {
   color: var(--color-text-muted);
