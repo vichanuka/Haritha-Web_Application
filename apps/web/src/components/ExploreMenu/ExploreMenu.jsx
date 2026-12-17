@@ -1,37 +1,52 @@
-import React from "react";
+import React, { useContext } from "react";
 import "./ExploreMenu.css";
 import { menu_list } from "../../assets/assets";
+import { StoreContext } from "../../context/StoreContext";
+import Icon from "../Icon/Icon";
+
+// Photos for the categories we ship with; a new category added later shows a leaf icon.
+const IMAGES = Object.fromEntries(menu_list.map((m) => [m.menu_name, m.menu_image]));
+
+// Category names end in "(Local)" in the data; the short label reads better on a chip
+const shortName = (name) => name.replace(/\s*\(Local\)\s*$/, "");
 
 const ExploreMenu = ({ category, setCategory }) => {
+  const { categories } = useContext(StoreContext);
+  if (categories.length === 0) return null;
+
   return (
-    <div className="explore-menu" id="explore-menu">
-      <h1>Explore Our Menu</h1>
-      <p className="explore-menu-text">
-        Browse our vibrant collection of plants, thoughtfully curated to bring life and freshness to
-        your space. Enjoy hassle-free delivery right to your doorstep.
-      </p>
-      <div className="explore-menu-list">
-        {menu_list.map((item, index) => {
+    <section className="explore-menu" id="explore-menu" aria-labelledby="explore-menu-title">
+      <div className="section-heading">
+        <h2 id="explore-menu-title">Shop by category</h2>
+        <p>
+          Browse plants picked to bring life and freshness to your home and garden, delivered to
+          your door.
+        </p>
+      </div>
+      <div className="explore-menu-list" role="group" aria-label="Filter by category">
+        {categories.map((item) => {
+          const selected = category === item.name;
           return (
-            <div
-              onClick={() =>
-                setCategory((prev) => (prev === item.menu_name ? "All" : item.menu_name))
-              }
-              key={index}
-              className="explore-menu-list-item"
+            <button
+              type="button"
+              key={item._id}
+              className={selected ? "explore-menu-item active" : "explore-menu-item"}
+              aria-pressed={selected}
+              onClick={() => setCategory(selected ? "All" : item.name)}
             >
-              <img
-                className={category === item.menu_name ? "active" : ""}
-                src={item.menu_image}
-                alt=""
-              />
-              <p>{item.menu_name}</p>
-            </div>
+              <span className="explore-menu-image">
+                {IMAGES[item.name] ? (
+                  <img src={IMAGES[item.name]} alt="" loading="lazy" />
+                ) : (
+                  <Icon name="leaf" size={32} />
+                )}
+              </span>
+              <span className="explore-menu-label">{shortName(item.name)}</span>
+            </button>
           );
         })}
       </div>
-      <hr />
-    </div>
+    </section>
   );
 };
 
