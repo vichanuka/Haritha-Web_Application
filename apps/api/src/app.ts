@@ -14,6 +14,7 @@ import { categoryRouter } from "./modules/catalog/category.routes.js";
 import { plantRouter } from "./modules/catalog/plant.routes.js";
 import { orderRouter } from "./modules/orders/order.routes.js";
 import { settingsRouter } from "./modules/settings/settings.routes.js";
+import { accountRouter } from "./modules/users/account.routes.js";
 
 /**
  * The Express app, without starting a server or connecting to the database.
@@ -51,6 +52,7 @@ api.use("/user", authRouter);
 api.use("/cart", cartRouter);
 api.use("/order", orderRouter);
 api.use("/settings", settingsRouter);
+api.use("/account", accountRouter);
 app.use(API_PREFIX, api);
 
 // Uploaded plant images (static files, not part of the versioned API)
