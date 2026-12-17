@@ -9,12 +9,14 @@ import LoginPopup from "./components/LoginPopup/LoginPopup";
 import React, { useState } from "react";
 import Verify from "./pages/Verify/Verify";
 import MyOrders from "./pages/MyOrders/MyOrders";
+import ScrollManager from "./components/ScrollManager";
 
 const App = () => {
   const [showLogin, setShowLogin] = useState(false);
 
   return (
     <>
+      <ScrollManager />
       {showLogin ? <LoginPopup setShowLogin={setShowLogin} /> : <></>}
 
       <div className="app">
