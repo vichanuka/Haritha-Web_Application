@@ -23,6 +23,15 @@ export const priceOrder = async (requested: PlaceOrderInput["items"]): Promise<P
   const items = requested.map((item): OrderLine => {
     const plant = plantsById.get(item._id);
     if (!plant) throw new HttpError(400, "Some items in your cart are no longer available");
+    // stock null = not tracked
+    if (plant.stock !== null && plant.stock !== undefined && item.quantity > plant.stock) {
+      throw new HttpError(
+        400,
+        plant.stock === 0
+          ? `${plant.name} is out of stock`
+          : `Only ${plant.stock} ${plant.name} left in stock`,
+      );
+    }
     return {
       _id: plant._id,
       name: plant.name,
