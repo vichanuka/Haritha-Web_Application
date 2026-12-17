@@ -52,8 +52,17 @@
   color: #ffffff;
   text-decoration: underline;
 }
+.footer-credits {
+  padding-top: var(--space-4);
+  font-size: var(--text-xs);
+  text-align: center;
+  opacity: 0.75;
+}
+.footer-credits a {
+  text-decoration: underline;
+}
 .footer-copyright {
-  padding-top: var(--space-5);
+  padding-top: var(--space-2);
   font-size: var(--text-sm);
   text-align: center;
 }

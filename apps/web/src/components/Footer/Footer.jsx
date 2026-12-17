@@ -55,7 +55,7 @@ const Footer = () => {
           <h2>Get in touch</h2>
           <ul>
             <li>
-              <a href={`tel:${STORE.phone.replace(/[^\d+]/g, "")}`}>
+              <a href={`tel:${STORE.phoneIntl}`}>
                 <Icon name="phone" size={18} /> {STORE.phone}
               </a>
             </li>
@@ -72,6 +72,13 @@ const Footer = () => {
           </ul>
         </div>
       </div>
+      <p className="footer-credits">
+        {STORE.photoCredits.map((c) => (
+          <span key={c.what}>
+            {c.what}: <a href={c.source}>{c.author}</a>, <a href={c.licenseUrl}>{c.license}</a>.
+          </span>
+        ))}
+      </p>
       <p className="footer-copyright">
         © {year} {STORE.legalName}. All rights reserved.
       </p>
