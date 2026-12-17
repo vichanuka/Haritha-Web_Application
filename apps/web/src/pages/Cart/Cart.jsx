@@ -1,78 +1,92 @@
 import React, { useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Cart.css";
 import { StoreContext } from "../../context/StoreContext";
-import { DELIVERY_FEE_LKR as DELIVERY_FEE } from "@haritha/shared/constants";
-import { Navigate, useNavigate } from "react-router-dom";
-const Cart = () => {
-  const { cartItems, plant_list, removeFromCart, getTotalCartAmount, url } =
-    useContext(StoreContext);
+import OrderSummary from "../../components/OrderSummary/OrderSummary";
+import Icon from "../../components/Icon/Icon";
+import { formatLKR } from "../../lib/format";
 
+const Cart = () => {
+  const { cartItems, plant_list, plantsLoading, addToCart, removeFromCart, setCartQuantity, url } =
+    useContext(StoreContext);
   const navigate = useNavigate();
+
+  // Lines for plants that still exist in the shop
+  const lines = plant_list
+    .filter((p) => cartItems[p._id] > 0)
+    .map((p) => ({ ...p, quantity: cartItems[p._id] }));
+  const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
+  const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+
+  if (plantsLoading) return <div className="cart-loading" aria-busy="true" />;
+
+  if (lines.length === 0) {
+    return (
+      <div className="cart-empty">
+        <Icon name="cart" size={44} />
+        <h1>Your cart is empty</h1>
+        <p>Find something green to bring home.</p>
+        <Link to="/#plant-display" className="btn btn-primary">
+          Browse plants
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="cart">
-      <div className="cart-items">
-        <div className="cart-items-title">
-          <p>Items</p>
-          <p>Title</p>
-          <p>Price</p>
-          <p>Quantity</p>
-          <p>Total</p>
-          <p>Remove</p>
-        </div>
-        <br />
-        <hr />
-        {plant_list.map((item) => {
-          if (cartItems[item._id] > 0) {
-            return (
-              <div key={item._id}>
-                <div className="cart-items-title cart-items-item">
-                  <img src={url + "/images/" + item.image} alt="" />
-                  <p>{item.name}</p>
-                  <p>Rs{item.price}</p>
-                  <p>{cartItems[item._id]}</p>
-                  <p>Rs{item.price * cartItems[item._id]}</p>
-                  <p onClick={() => removeFromCart(item._id)} className="cross">
-                    x
-                  </p>
-                </div>
-                <hr />
+      <div className="cart-main">
+        <h1>Your cart</h1>
+        <ul className="cart-lines">
+          {lines.map((line) => (
+            <li key={line._id} className="cart-line">
+              <Link to={`/plant/${line.slug || line._id}`} className="cart-line-image">
+                <img src={`${url}/images/${line.image}`} alt={line.name} loading="lazy" />
+              </Link>
+              <div className="cart-line-info">
+                <Link to={`/plant/${line.slug || line._id}`} className="cart-line-name">
+                  {line.name}
+                </Link>
+                <p className="cart-line-price">{formatLKR(line.price)} each</p>
+                <button
+                  type="button"
+                  className="cart-line-remove"
+                  onClick={() => setCartQuantity(line._id, 0)}
+                >
+                  <Icon name="trash" size={16} /> Remove
+                </button>
               </div>
-            );
-          }
-        })}
+              <div className="qty-stepper" role="group" aria-label={`${line.name} quantity`}>
+                <button
+                  type="button"
+                  onClick={() => removeFromCart(line._id)}
+                  aria-label={`Remove one ${line.name}`}
+                >
+                  <Icon name="minus" size={18} />
+                </button>
+                <span aria-live="polite">{line.quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => addToCart(line._id)}
+                  aria-label={`Add one more ${line.name}`}
+                >
+                  <Icon name="plus" size={18} />
+                </button>
+              </div>
+              <p className="cart-line-total">{formatLKR(line.price * line.quantity)}</p>
+            </li>
+          ))}
+        </ul>
+        <Link to="/#plant-display" className="cart-continue">
+          <Icon name="chevronLeft" size={18} /> Continue shopping
+        </Link>
       </div>
-      <div className="cart-bottom">
-        <div className="cart-total">
-          <h2>Cart Totals</h2>
-          <div>
-            <div className="cart-total-details">
-              <p>Subtotal</p>
-              <p>Rs{getTotalCartAmount()}</p>
-            </div>
-            <hr />
-            <div className="cart-total-details">
-              <p>Delivery Fee</p>
-              <p>Rs{getTotalCartAmount() === 0 ? 0 : DELIVERY_FEE}</p>
-            </div>
-            <hr />
-            <div className="cart-total-details">
-              <p>Total</p>
-              <p>Rs{getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() + DELIVERY_FEE}</p>
-            </div>
-          </div>
-          <button onClick={() => navigate("/order")}>PROCEED TO CHECKOUT</button>
-        </div>
-        <div className="cart-promocode">
-          <div>
-            <p>If you have a promo code, Enter it here</p>
-            <div className="cart-promocode-input">
-              <input type="text" placeholder="promo code" />
-              <button>Submit</button>
-            </div>
-          </div>
-        </div>
-      </div>
+
+      <OrderSummary subtotal={subtotal} itemCount={itemCount}>
+        <button type="button" className="btn btn-primary" onClick={() => navigate("/order")}>
+          Proceed to checkout
+        </button>
+      </OrderSummary>
     </div>
   );
 };
