@@ -1,44 +1,81 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import "./Footer.css";
 import { assets } from "../../assets/assets";
+import { STORE } from "../../config/store";
+import Icon from "../Icon/Icon";
+
+const SOCIAL = [
+  { key: "facebook", label: "Facebook", icon: assets.facebook_icon },
+  { key: "twitter", label: "X (Twitter)", icon: assets.twitter_icon },
+  { key: "linkedin", label: "LinkedIn", icon: assets.linkedin_icon },
+].filter((s) => STORE.social[s.key]);
+
 const Footer = () => {
+  const year = new Date().getFullYear();
   return (
-    <div className="footer" id="footer">
+    <footer className="footer" id="footer">
       <div className="footer-content">
-        <div className="footer-content-left">
-          <img src={assets.logo} alt="" />
+        <div className="footer-brand">
+          <img src={assets.logo} alt={STORE.name} className="footer-logo" />
           <p>
-            © 2025 Haritha Eco Plants (Pvt) Ltd. All rights reserved. We are committed to promoting
-            sustainable greenery through eco-friendly plant solutions. From home gardens to
-            large-scale landscapes, we nurture nature with care and responsibility. Thank you for
-            growing with us. 🌿
+            {STORE.tagline} We grow and deliver healthy plants with care, so you can bring nature
+            closer to home.
           </p>
-          <div className="footer-social-icons">
-            <img src={assets.facebook_icon} alt="" />
-            <img src={assets.twitter_icon} alt="" />
-            <img src={assets.linkedin_icon} alt="" />
-          </div>
+          {SOCIAL.length > 0 && (
+            <div className="footer-social">
+              {SOCIAL.map((s) => (
+                <a key={s.key} href={STORE.social[s.key]} target="_blank" rel="noreferrer">
+                  <img src={s.icon} alt={s.label} />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="footer-content-center">
-          <h2>COMPANY</h2>
+
+        <nav className="footer-column" aria-label="Shop">
+          <h2>Shop</h2>
           <ul>
-            <li>Home</li>
-            <li>About us</li>
-            <li>Delivery</li>
-            <li>Privacy policy</li>
+            <li>
+              <Link to="/">Home</Link>
+            </li>
+            <li>
+              <Link to="/#explore-menu">Categories</Link>
+            </li>
+            <li>
+              <Link to="/cart">Cart</Link>
+            </li>
+            <li>
+              <Link to="/myorders">My orders</Link>
+            </li>
           </ul>
-        </div>
-        <div className="footer-content-right">
-          <h2>GET IN TOUCH</h2>
+        </nav>
+
+        <div className="footer-column">
+          <h2>Get in touch</h2>
           <ul>
-            <li>+123-456-7890</li>
-            <li>contact@haritha.com</li>
+            <li>
+              <a href={`tel:${STORE.phone.replace(/[^\d+]/g, "")}`}>
+                <Icon name="phone" size={18} /> {STORE.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${STORE.email}`}>
+                <Icon name="mail" size={18} /> {STORE.email}
+              </a>
+            </li>
+            <li>
+              <span>
+                <Icon name="truck" size={18} /> Delivery across Sri Lanka
+              </span>
+            </li>
           </ul>
         </div>
       </div>
-      <hr />
-      <p className="footer-copyright">Copyright 2025 © Haritha.com All rights reserved.</p>
-    </div>
+      <p className="footer-copyright">
+        © {year} {STORE.legalName}. All rights reserved.
+      </p>
+    </footer>
   );
 };
 

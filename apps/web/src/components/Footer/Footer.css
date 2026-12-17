@@ -1,57 +1,66 @@
 .footer {
-  color: #d9d9d9;
-  background-color: #323232;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  padding: 20px 8vw;
-  padding-top: 80px;
-  margin-top: 100px;
+  margin-top: var(--space-8);
+  padding: var(--space-8) max(var(--space-5), calc((100% - var(--content-width)) / 2))
+    var(--space-5);
+  background: #10261a;
+  color: #c9d6ce;
+  scroll-margin-top: 90px;
 }
 .footer-content {
-  width: 100%;
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
-  gap: 80px;
+  gap: var(--space-7);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
 }
-.footer-content-left,
-.footer-content-right,
-.footer-content-center {
+.footer-brand {
   display: flex;
   flex-direction: column;
-  align-items: start;
-  gap: 20px;
+  gap: var(--space-4);
+  max-width: 46ch;
 }
-.footer-content-left li,
-.footer-content-right li,
-.footer-content-center li {
+.footer-logo {
+  width: 140px;
+}
+.footer-social {
+  display: flex;
+  gap: var(--space-3);
+}
+.footer-social img {
+  width: 36px;
+}
+.footer-column h2 {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-base);
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.footer-column ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   list-style: none;
-  margin-bottom: 10px;
-  cursor: pointer;
 }
-.footer-content-right h2,
-.footer-content-center h2 {
-  color: white;
+.footer-column a,
+.footer-column span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
-.footer-social-icons img {
-  width: 40px;
-  margin-right: 15px;
+.footer-column a:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
-.footer hr {
-  width: 100%;
-  height: 2px;
-  margin: 20px 0px;
-  background-color: gray;
-  border: none;
+.footer-copyright {
+  padding-top: var(--space-5);
+  font-size: var(--text-sm);
+  text-align: center;
 }
+
 @media (max-width: 750px) {
   .footer-content {
-    display: flex;
-    flex-direction: column;
-    gap: 35px;
-  }
-  .footer-copyright {
-    text-align: center;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
   }
 }
