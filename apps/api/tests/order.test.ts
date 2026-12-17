@@ -15,6 +15,7 @@ vi.mock("stripe", () => ({
 const { default: app } = await import("../src/app.js");
 const { OrderModel: orderModel } = await import("../src/modules/orders/order.model.js");
 const { loginAs, bearer, createPlant, address } = await import("./helpers.js");
+const { PlantModel } = await import("../src/modules/catalog/plant.model.js");
 
 beforeEach(() => createSession.mockClear());
 
@@ -159,5 +160,51 @@ describe("delivery fee from the settings", () => {
     await request(app).post("/api/v1/order/place").set(bearer(token)).send(body);
     expect((await orderModel.findOne())!.amount).toBe(600);
     expect(createSession.mock.calls[0]![0].line_items).toHaveLength(1);
+  });
+});
+
+describe("stock after payment", () => {
+  const placeAndGetOrder = async (items: { _id: string; quantity: number }[]) => {
+    const { token } = await loginAs();
+    await request(app).post("/api/v1/order/place").set(bearer(token)).send({ address, items });
+    return (await orderModel.findOne().sort({ _id: -1 }))!;
+  };
+  const verify = (orderId: string, success: string) =>
+    request(app).post("/api/v1/order/verify").send({ orderId, success });
+
+  it("takes paid units off tracked stock, once", async () => {
+    const counted = await createPlant({ name: "Counted", stock: 5 });
+    const untracked = await createPlant({ name: "Untracked" });
+    const order = await placeAndGetOrder([
+      { _id: counted._id.toString(), quantity: 2 },
+      { _id: untracked._id.toString(), quantity: 3 },
+    ]);
+    // placing alone does not change the stock
+    expect((await PlantModel.findById(counted._id).lean())!.stock).toBe(5);
+
+    expect((await verify(order._id.toString(), "true")).body.success).toBe(true);
+    expect((await PlantModel.findById(counted._id).lean())!.stock).toBe(3);
+    expect((await PlantModel.findById(untracked._id).lean())!.stock).toBeNull();
+
+    // a second verify (e.g. a reload of the success page) changes nothing
+    expect((await verify(order._id.toString(), "true")).body.success).toBe(true);
+    expect((await PlantModel.findById(counted._id).lean())!.stock).toBe(3);
+  });
+
+  it("never goes below zero", async () => {
+    const plant = await createPlant({ stock: 2 });
+    const first = await placeAndGetOrder([{ _id: plant._id.toString(), quantity: 2 }]);
+    const second = await placeAndGetOrder([{ _id: plant._id.toString(), quantity: 2 }]);
+    await verify(first._id.toString(), "true");
+    await verify(second._id.toString(), "true");
+    expect((await PlantModel.findById(plant._id).lean())!.stock).toBe(0);
+  });
+
+  it("leaves the stock alone when payment fails", async () => {
+    const plant = await createPlant({ stock: 4 });
+    const order = await placeAndGetOrder([{ _id: plant._id.toString(), quantity: 1 }]);
+    await verify(order._id.toString(), "false");
+    expect((await PlantModel.findById(plant._id).lean())!.stock).toBe(4);
+    expect(await orderModel.countDocuments()).toBe(0);
   });
 });

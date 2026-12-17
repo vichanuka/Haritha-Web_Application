@@ -50,3 +50,22 @@ export const deletePlant = async (id: string): Promise<boolean> => {
   fs.unlink(path.join(UPLOADS_DIR, path.basename(plant.image)), () => {});
   return true;
 };
+
+/**
+ * Takes sold units off the stock of each plant whose stock is tracked
+ * (never below 0). Plants with stock null are left alone.
+ */
+export const reduceStock = async (sold: { _id: unknown; quantity: number }[]): Promise<void> => {
+  await Promise.all(
+    sold
+      .filter((line) => line._id && line.quantity > 0)
+      .map((line) =>
+        PlantModel.updateOne(
+          { _id: line._id, stock: { $ne: null } },
+          [{ $set: { stock: { $max: [0, { $subtract: ["$stock", line.quantity] }] } } }],
+          // an update pipeline (needed for the "not below 0" calculation)
+          { updatePipeline: true },
+        ),
+      ),
+  );
+};

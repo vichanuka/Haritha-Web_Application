@@ -3,6 +3,8 @@
 import type { Request, Response } from "express";
 import Stripe from "stripe";
 import { env } from "../../core/env.js";
+import { logger } from "../../core/logger.js";
+import { reduceStock } from "../catalog/plant.service.js";
 import { lkrToUsdCents } from "./currency.js";
 import { OrderModel, type OrderLine } from "./order.model.js";
 
@@ -62,7 +64,17 @@ export const verifyOrder = async (req: Request, res: Response): Promise<void> =>
   const { orderId, success } = req.body ?? {};
   try {
     if (success == "true") {
-      await OrderModel.findByIdAndUpdate(orderId, { payment: true });
+      // Only the call that turns the order paid reduces the stock, so a
+      // repeated verify (e.g. a page reload) does not take it off twice.
+      const paid = await OrderModel.findOneAndUpdate(
+        { _id: orderId, payment: { $ne: true } },
+        { payment: true },
+      ).lean();
+      if (paid) {
+        await reduceStock(paid.items).catch((err) =>
+          logger.error({ err, orderId }, "Could not reduce the stock for a paid order"),
+        );
+      }
       res.json({ success: true, message: "Paid" });
     } else {
       await OrderModel.findByIdAndDelete(orderId);
