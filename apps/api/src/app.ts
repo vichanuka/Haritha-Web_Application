@@ -8,6 +8,7 @@ import { healthRouter } from "./core/health.js";
 import { requestLogger } from "./core/logger.js";
 import { sanitizeBody } from "./core/middleware/sanitize.js";
 import { UPLOADS_DIR } from "./core/middleware/upload.js";
+import { adminRouter } from "./modules/admin/admin.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { cartRouter } from "./modules/cart/cart.routes.js";
 import { categoryRouter } from "./modules/catalog/category.routes.js";
@@ -53,6 +54,7 @@ api.use("/cart", cartRouter);
 api.use("/order", orderRouter);
 api.use("/settings", settingsRouter);
 api.use("/account", accountRouter);
+api.use("/admin", adminRouter);
 app.use(API_PREFIX, api);
 
 // Uploaded plant images (static files, not part of the versioned API)
