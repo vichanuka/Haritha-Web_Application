@@ -32,23 +32,6 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
-.icon-btn {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-.icon-btn:hover {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
 .login-popup .field {
   display: flex;
   flex-direction: column;

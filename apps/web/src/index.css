@@ -101,7 +101,14 @@ h3 {
   border-radius: 4px;
 }
 
+/* Footer stays at the bottom of the window on short pages */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 .app {
+  flex: 1 0 auto;
   width: min(var(--content-width), 100% - 2 * var(--space-5));
   margin-inline: auto;
 }
