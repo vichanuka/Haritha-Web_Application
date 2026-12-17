@@ -136,6 +136,7 @@ const PlantDisplay = ({ category, setCategory }) => {
                 price={item.price}
                 image={item.image}
                 category={item.category}
+                stock={item.stock}
               />
             </li>
           ))}

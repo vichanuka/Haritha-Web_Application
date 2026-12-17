@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 import "./PlantItem.css";
 import { StoreContext } from "../../context/StoreContext";
 import { formatLKR } from "../../lib/format";
+import { stockInfo } from "../../lib/stock";
 import Icon from "../Icon/Icon";
 
-const PlantItem = ({ id, slug, name, price, description, image, category }) => {
+const PlantItem = ({ id, slug, name, price, description, image, category, stock }) => {
   const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
   const quantity = cartItems[id] || 0;
   const href = `/plant/${slug || id}`;
+  const { soldOut, max, note } = stockInfo(stock);
 
   return (
     <article className="plant-item">
@@ -29,6 +31,7 @@ const PlantItem = ({ id, slug, name, price, description, image, category }) => {
           <Link to={href}>{name}</Link>
         </h3>
         <p className="plant-item-desc">{description}</p>
+        {note && <p className={`stock-note${soldOut ? " sold-out" : ""}`}>{note}</p>}
         <div className="plant-item-footer">
           <p className="plant-item-price">{formatLKR(price)}</p>
           {quantity === 0 ? (
@@ -36,9 +39,16 @@ const PlantItem = ({ id, slug, name, price, description, image, category }) => {
               type="button"
               className="btn btn-primary btn-sm"
               onClick={() => addToCart(id)}
-              aria-label={`Add ${name} to cart`}
+              aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`}
+              disabled={soldOut}
             >
-              <Icon name="plus" size={16} /> Add
+              {soldOut ? (
+                "Sold out"
+              ) : (
+                <>
+                  <Icon name="plus" size={16} /> Add
+                </>
+              )}
             </button>
           ) : (
             <div className="plant-item-counter" role="group" aria-label={`${name} quantity`}>
@@ -54,6 +64,7 @@ const PlantItem = ({ id, slug, name, price, description, image, category }) => {
                 type="button"
                 onClick={() => addToCart(id)}
                 aria-label={`Add one more ${name}`}
+                disabled={quantity >= max}
               >
                 <Icon name="plus" size={16} />
               </button>

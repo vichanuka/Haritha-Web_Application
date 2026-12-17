@@ -4,6 +4,7 @@ import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
 import "./PlantDetail.css";
 import { StoreContext } from "../../context/StoreContext";
 import { formatLKR } from "../../lib/format";
+import { stockInfo } from "../../lib/stock";
 import Icon from "../../components/Icon/Icon";
 import PlantItem from "../../components/PlantItem/PlantItem";
 
@@ -25,6 +26,7 @@ const PlantDetail = () => {
   // Plants saved before slugs existed can still be opened by id
   const plant = plant_list.find((p) => p.slug === slug || p._id === slug);
   const quantity = plant ? cartItems[plant._id] || 0 : 0;
+  const { soldOut, max, note } = stockInfo(plant?.stock);
   const related = plant
     ? plant_list.filter((p) => p.category === plant.category && p._id !== plant._id).slice(0, 4)
     : [];
@@ -84,6 +86,7 @@ const PlantDetail = () => {
           <p className="plant-detail-category">{shortName(plant.category)}</p>
           <h1>{plant.name}</h1>
           <p className="plant-detail-price">{formatLKR(plant.price)}</p>
+          {note && <p className={`stock-note${soldOut ? " sold-out" : ""}`}>{note}</p>}
           <p className="plant-detail-desc">{plant.description}</p>
 
           <div className="plant-detail-actions">
@@ -92,8 +95,9 @@ const PlantDetail = () => {
                 type="button"
                 className="btn btn-primary"
                 onClick={() => addToCart(plant._id)}
+                disabled={soldOut}
               >
-                <Icon name="cart" size={18} /> Add to cart
+                <Icon name="cart" size={18} /> {soldOut ? "Sold out" : "Add to cart"}
               </button>
             ) : (
               <>
@@ -110,6 +114,7 @@ const PlantDetail = () => {
                     type="button"
                     onClick={() => addToCart(plant._id)}
                     aria-label="Add one more"
+                    disabled={quantity >= max}
                   >
                     <Icon name="plus" size={18} />
                   </button>
@@ -147,6 +152,7 @@ const PlantDetail = () => {
                   price={p.price}
                   image={p.image}
                   category={p.category}
+                  stock={p.stock}
                 />
               </li>
             ))}

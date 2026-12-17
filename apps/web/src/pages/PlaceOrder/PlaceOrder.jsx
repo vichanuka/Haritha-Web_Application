@@ -1,11 +1,12 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./PlaceOrder.css";
 import { StoreContext } from "../../context/StoreContext";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
 import Icon from "../../components/Icon/Icon";
 import api from "../../lib/api";
 import { formatLKR } from "../../lib/format";
+import { stockInfo } from "../../lib/stock";
 
 const ADDRESS_FIELDS = [
   "firstName",
@@ -80,6 +81,8 @@ const PlaceOrder = () => {
   );
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
   const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  // The server refuses more than the stock left; say so before payment
+  const shortOfStock = lines.filter((l) => l.quantity > stockInfo(l.stock).max);
 
   // An empty cart has nothing to check out
   useEffect(() => {
@@ -321,12 +324,22 @@ const PlaceOrder = () => {
       </div>
 
       <OrderSummary subtotal={subtotal} itemCount={itemCount}>
+        {shortOfStock.length > 0 && (
+          <p className="checkout-error" role="alert">
+            Not enough stock for {shortOfStock.map((l) => l.name).join(", ")}.{" "}
+            <Link to="/cart">Update your cart</Link>
+          </p>
+        )}
         {error && (
           <p className="checkout-error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn-primary" disabled={submitting || !lines.length}>
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={submitting || !lines.length || shortOfStock.length > 0}
+        >
           {submitting ? "Please wait…" : "Continue to payment"}
         </button>
       </OrderSummary>

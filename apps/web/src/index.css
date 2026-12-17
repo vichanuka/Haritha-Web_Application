@@ -170,6 +170,22 @@ h3 {
   font-size: var(--text-sm);
 }
 
+/* Stock notes on plant cards, the plant page and the cart */
+.stock-note {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #8a5a00;
+}
+.stock-note.sold-out {
+  color: var(--color-danger);
+}
+/* Quantity buttons at the stock limit */
+.qty-stepper button:disabled,
+.plant-item-counter button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

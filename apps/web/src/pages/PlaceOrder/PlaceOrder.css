@@ -159,6 +159,11 @@
   font-size: var(--text-sm);
 }
 
+.checkout-error a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .checkout-signin {
   display: flex;
   flex-direction: column;
