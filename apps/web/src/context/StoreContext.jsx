@@ -16,6 +16,8 @@ const StoreContextProvider = (props) => {
   // true while the plant list is loading; error message if it could not be loaded
   const [plantsLoading, setPlantsLoading] = useState(true);
   const [plantsError, setPlantsError] = useState("");
+  // The sign-in popup (opened from the navbar or from checkout)
+  const [showLogin, setShowLogin] = useState(false);
 
   const addToCart = async (itemId) => {
     setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
@@ -28,6 +30,19 @@ const StoreContextProvider = (props) => {
     setCartItems((prev) => ({ ...prev, [itemId]: Math.max((prev[itemId] || 0) - 1, 0) }));
     if (token) {
       await api.post("/cart/remove", { itemId });
+    }
+  };
+
+  /** Sets an item's quantity directly (0 removes it) */
+  const setCartQuantity = async (itemId, quantity) => {
+    setCartItems((prev) => {
+      const next = { ...prev };
+      if (quantity > 0) next[itemId] = quantity;
+      else delete next[itemId];
+      return next;
+    });
+    if (token) {
+      await api.post("/cart/set", { itemId, quantity });
     }
   };
 
@@ -127,7 +142,10 @@ const StoreContextProvider = (props) => {
     setCartItems,
     addToCart,
     removeFromCart,
+    setCartQuantity,
     getTotalCartAmount,
+    showLogin,
+    setShowLogin,
     url,
     token,
     user,

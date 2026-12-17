@@ -6,14 +6,15 @@ import Cart from "./pages/Cart/Cart";
 import PlaceOrder from "./pages/PlaceOrder/PlaceOrder";
 import Footer from "./components/Footer/Footer";
 import LoginPopup from "./components/LoginPopup/LoginPopup";
-import React, { useState } from "react";
+import React, { useContext } from "react";
+import { StoreContext } from "./context/StoreContext";
 import Verify from "./pages/Verify/Verify";
 import MyOrders from "./pages/MyOrders/MyOrders";
 import ScrollManager from "./components/ScrollManager";
 import PlantDetail from "./pages/PlantDetail/PlantDetail";
 
 const App = () => {
-  const [showLogin, setShowLogin] = useState(false);
+  const { showLogin, setShowLogin } = useContext(StoreContext);
 
   return (
     <>
