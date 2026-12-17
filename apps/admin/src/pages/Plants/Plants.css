@@ -1,0 +1,15 @@
+.plant-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 200px;
+}
+.plant-cell > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.plants-table tr.is-hidden .thumb {
+  opacity: 0.45;
+}

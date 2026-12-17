@@ -20,39 +20,42 @@ const Login = () => {
   };
 
   return (
-    <div className="admin-login">
+    <main className="admin-login">
       <form className="admin-login-card" onSubmit={onSubmit}>
         <img className="admin-login-logo" src={assets.logo} alt="Haritha" />
         <h1>Admin sign in</h1>
-        <label>
-          Email
+        <p>For shop staff only.</p>
+        <label className="field">
+          <span>Email</span>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
             required
             autoFocus
           />
         </label>
-        <label>
-          Password
+        <label className="field">
+          <span>Password</span>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
             required
           />
         </label>
         {error && (
-          <p className="admin-login-error" role="alert">
+          <p className="form-error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Signing in..." : "Sign in"}
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          {submitting ? "Signing in…" : "Sign in"}
         </button>
       </form>
-    </div>
+    </main>
   );
 };
 

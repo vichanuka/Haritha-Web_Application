@@ -1,0 +1,15 @@
+.add-category {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  max-width: 520px;
+}
+.add-category .field {
+  flex: 1;
+}
+.order-input {
+  width: 84px;
+}
+.table tr.is-hidden input.input {
+  color: var(--color-text-muted);
+}
