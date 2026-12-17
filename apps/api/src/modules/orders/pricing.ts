@@ -1,4 +1,3 @@
-import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
 import type { PlaceOrderInput } from "@haritha/shared/schemas";
 import { HttpError } from "../../core/errors.js";
 import { ACTIVE, PlantModel } from "../catalog/plant.model.js";
@@ -8,6 +7,8 @@ export interface PricedOrder {
   items: OrderLine[];
   /** LKR */
   subtotal: number;
+  /** LKR */
+  deliveryFee: number;
   /** LKR, including delivery */
   amount: number;
 }
@@ -16,7 +17,10 @@ export interface PricedOrder {
  * Builds the order lines from the database. Only plant ids and quantities come
  * from the request; prices sent by the browser are never used.
  */
-export const priceOrder = async (requested: PlaceOrderInput["items"]): Promise<PricedOrder> => {
+export const priceOrder = async (
+  requested: PlaceOrderInput["items"],
+  deliveryFee: number,
+): Promise<PricedOrder> => {
   const plants = await PlantModel.find({ _id: { $in: requested.map((i) => i._id) }, ...ACTIVE });
   const plantsById = new Map(plants.map((p) => [p._id.toString(), p]));
 
@@ -42,5 +46,5 @@ export const priceOrder = async (requested: PlaceOrderInput["items"]): Promise<P
   });
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  return { items, subtotal, amount: subtotal + DELIVERY_FEE_LKR };
+  return { items, subtotal, deliveryFee, amount: subtotal + deliveryFee };
 };

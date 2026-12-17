@@ -114,6 +114,16 @@ export const updatePlantSchema = z
   })
   .partial();
 
+// ---- settings ----
+/** Admin edit of the store settings */
+export const updateSettingsSchema = z.object({
+  deliveryFeeLkr: z
+    .number("Delivery fee must be a number")
+    .int("Delivery fee must be whole rupees")
+    .min(0, "Delivery fee cannot be negative")
+    .max(100_000, "Delivery fee is too high"),
+});
+
 // ---- categories ----
 export const categoryInputSchema = z.object({
   name: shortText("the category name", 60),
@@ -140,4 +150,5 @@ export type AddPlantInput = z.infer<typeof addPlantSchema>;
 export type RemovePlantInput = z.infer<typeof removePlantSchema>;
 export type UpdatePlantInput = z.infer<typeof updatePlantSchema>;
 export type CategoryInput = z.infer<typeof categoryInputSchema>;
+export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;

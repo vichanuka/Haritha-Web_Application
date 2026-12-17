@@ -134,3 +134,30 @@ describe("order records", () => {
     expect(new Set(numbers).size).toBe(5);
   });
 });
+
+describe("delivery fee from the settings", () => {
+  it("charges the fee the admin set", async () => {
+    const { SettingsModel } = await import("../src/modules/settings/settings.model.js");
+    await SettingsModel.create({ deliveryFeeLkr: 300 });
+    const { token } = await loginAs();
+    const plant = await createPlant({ price: 120 });
+    const body = { address, items: [{ _id: plant._id.toString(), quantity: 1 }] };
+    await request(app).post("/api/v1/order/place").set(bearer(token)).send(body);
+    const order = (await orderModel.findOne())!;
+    expect(order.deliveryFee).toBe(300);
+    expect(order.amount).toBe(420);
+    const lines = createSession.mock.calls[0]![0].line_items;
+    expect(lines.map((l) => l.price_data.unit_amount)).toEqual([40, 100]);
+  });
+
+  it("leaves out the delivery line when delivery is free", async () => {
+    const { SettingsModel } = await import("../src/modules/settings/settings.model.js");
+    await SettingsModel.create({ deliveryFeeLkr: 0 });
+    const { token } = await loginAs();
+    const plant = await createPlant({ price: 600 });
+    const body = { address, items: [{ _id: plant._id.toString(), quantity: 1 }] };
+    await request(app).post("/api/v1/order/place").set(bearer(token)).send(body);
+    expect((await orderModel.findOne())!.amount).toBe(600);
+    expect(createSession.mock.calls[0]![0].line_items).toHaveLength(1);
+  });
+});

@@ -2,7 +2,6 @@
 // behaviour here is unchanged: Stripe charges USD, converted from LKR prices.
 import type { Request, Response } from "express";
 import Stripe from "stripe";
-import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
 import { env } from "../../core/env.js";
 import { lkrToUsdCents } from "./currency.js";
 import { OrderModel, type OrderLine } from "./order.model.js";
@@ -11,8 +10,11 @@ const stripe = new Stripe(env.STRIPE_SECRET_KEY);
 
 type LineItem = Stripe.Checkout.SessionCreateParams.LineItem;
 
-/** One USD line per plant plus the delivery charge (rupee price shown in the description). */
-export const buildLineItems = (items: OrderLine[]): LineItem[] => [
+/**
+ * One USD line per plant plus the delivery charge (rupee price shown in the
+ * description). No delivery line when delivery is free.
+ */
+export const buildLineItems = (items: OrderLine[], deliveryFee: number): LineItem[] => [
   ...items.map((item) => ({
     price_data: {
       currency: "usd",
@@ -21,14 +23,18 @@ export const buildLineItems = (items: OrderLine[]): LineItem[] => [
     },
     quantity: item.quantity,
   })),
-  {
-    price_data: {
-      currency: "usd",
-      product_data: { name: "Delivery Charges", description: `Rs ${DELIVERY_FEE_LKR}` },
-      unit_amount: lkrToUsdCents(DELIVERY_FEE_LKR),
-    },
-    quantity: 1,
-  },
+  ...(deliveryFee > 0
+    ? [
+        {
+          price_data: {
+            currency: "usd",
+            product_data: { name: "Delivery Charges", description: `Rs ${deliveryFee}` },
+            unit_amount: lkrToUsdCents(deliveryFee),
+          },
+          quantity: 1,
+        },
+      ]
+    : []),
 ];
 
 export const totalUsdCents = (lines: LineItem[]): number =>

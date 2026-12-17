@@ -18,7 +18,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const USER_ROLES = ["customer", "admin"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-/** Delivery fee in Sri Lankan rupees, added to every order. */
+/** Default delivery fee in Sri Lankan rupees. The live value is in the store settings (admin can change it). */
 export const DELIVERY_FEE_LKR = 150;
 
 /** Upload rules for plant images. */

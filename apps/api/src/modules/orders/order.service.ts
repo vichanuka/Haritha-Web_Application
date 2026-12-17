@@ -1,10 +1,11 @@
-import { DELIVERY_FEE_LKR, type OrderStatus } from "@haritha/shared/constants";
+import type { OrderStatus } from "@haritha/shared/constants";
 import type { PlaceOrderInput } from "@haritha/shared/schemas";
 import { nextSequence } from "../../core/counter.js";
 import { HttpError } from "../../core/errors.js";
 import { env } from "../../core/env.js";
 import { logger } from "../../core/logger.js";
 import { clearCart } from "../cart/cart.service.js";
+import { getDeliveryFee } from "../settings/settings.service.js";
 import { STRIPE_MIN_USD_CENTS } from "./currency.js";
 import { formatOrderNumber, OrderModel } from "./order.model.js";
 import { buildLineItems, createCheckoutSession, totalUsdCents } from "./payment.js";
@@ -18,8 +19,11 @@ export const placeOrder = async (
   userId: string,
   input: PlaceOrderInput,
 ): Promise<string | null> => {
-  const { items, subtotal, amount } = await priceOrder(input.items);
-  const lines = buildLineItems(items);
+  const { items, subtotal, deliveryFee, amount } = await priceOrder(
+    input.items,
+    await getDeliveryFee(),
+  );
+  const lines = buildLineItems(items, deliveryFee);
   const chargedUsdCents = totalUsdCents(lines);
   if (chargedUsdCents < STRIPE_MIN_USD_CENTS) {
     throw new HttpError(400, "Order total is below the minimum payment amount");
@@ -32,7 +36,7 @@ export const placeOrder = async (
       userId,
       items,
       subtotal,
-      deliveryFee: DELIVERY_FEE_LKR,
+      deliveryFee,
       amount,
       statusHistory: [{ status: "Order Processing", at: new Date() }],
       address: input.address,

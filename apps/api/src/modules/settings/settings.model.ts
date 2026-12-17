@@ -4,7 +4,7 @@ import { DELIVERY_FEE_LKR } from "@haritha/shared/constants";
 /** Store-wide settings: one document with _id "store". */
 export interface Settings {
   _id: string;
-  /** Flat delivery charge in LKR (not yet used by checkout, which still uses DELIVERY_FEE_LKR) */
+  /** Flat delivery charge in LKR, added to every order */
   deliveryFeeLkr: number;
   updatedAt?: Date;
 }
