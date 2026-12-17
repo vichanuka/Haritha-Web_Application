@@ -1,34 +1,63 @@
 import React, { useContext } from "react";
 import "./PlantItem.css";
-import { assets } from "../../assets/assets";
 import { StoreContext } from "../../context/StoreContext";
+import { formatLKR } from "../../lib/format";
+import Icon from "../Icon/Icon";
 
-const PlantItem = ({ id, name, price, description, image }) => {
+const PlantItem = ({ id, name, price, description, image, category }) => {
   const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
-  return (
-    <div className="plant-item">
-      <div className="plant-item-img-container">
-        <img className="plant-item-image" src={url + "/images/" + image} alt="" />
+  const quantity = cartItems[id] || 0;
 
-        {!cartItems[id] ? (
-          <img className="add" onClick={() => addToCart(id)} src={assets.add_icon_white} alt="" />
-        ) : (
-          <div className="plant-item-counter">
-            <img onClick={() => removeFromCart(id)} src={assets.remove_icon_red} alt="" />
-            <p>{cartItems[id]}</p>
-            <img onClick={() => addToCart(id)} src={assets.add_icon_green} alt="" />
-          </div>
-        )}
+  return (
+    <article className="plant-item">
+      <div className="plant-item-img-container">
+        <img
+          className="plant-item-image"
+          src={`${url}/images/${image}`}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <div className="plant-item-info">
-        <div className="plant-item-name-rating">
-          <p>{name}</p>
-          <img src={assets.rating_starts} alt="" />
-        </div>
+        {category && (
+          <p className="plant-item-category">{category.replace(/\s*\(Local\)\s*$/, "")}</p>
+        )}
+        <h3 className="plant-item-name">{name}</h3>
         <p className="plant-item-desc">{description}</p>
-        <p className="plant-item-price">Rs.{price}</p>
+        <div className="plant-item-footer">
+          <p className="plant-item-price">{formatLKR(price)}</p>
+          {quantity === 0 ? (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => addToCart(id)}
+              aria-label={`Add ${name} to cart`}
+            >
+              <Icon name="plus" size={16} /> Add
+            </button>
+          ) : (
+            <div className="plant-item-counter" role="group" aria-label={`${name} quantity`}>
+              <button
+                type="button"
+                onClick={() => removeFromCart(id)}
+                aria-label={`Remove one ${name}`}
+              >
+                <Icon name="minus" size={16} />
+              </button>
+              <span aria-live="polite">{quantity}</span>
+              <button
+                type="button"
+                onClick={() => addToCart(id)}
+                aria-label={`Add one more ${name}`}
+              >
+                <Icon name="plus" size={16} />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </article>
   );
 };
 
