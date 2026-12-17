@@ -1,7 +1,6 @@
 // Images bundled with the storefront. Plant photos are not here: they are
 // served by the API from /images (uploaded in the admin panel or seeded).
 import logo from "./logo.png";
-import cross_icon from "./cross_icon.png";
 import facebook_icon from "./facebook_icon.png";
 import twitter_icon from "./twitter_icon.png";
 import linkedin_icon from "./linkedin_icon.png";
@@ -16,7 +15,6 @@ import menu_8 from "./menu_8.png";
 
 export const assets = {
   logo,
-  cross_icon,
   facebook_icon,
   twitter_icon,
   linkedin_icon,

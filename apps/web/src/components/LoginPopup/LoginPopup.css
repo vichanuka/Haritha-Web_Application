@@ -1,67 +1,114 @@
 .login-popup {
-  position: absolute;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  background-color: #00000090;
-  display: grid;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.2s;
 }
-
+.login-popup::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
 .login-popup-container {
-  place-self: center;
-  width: max(23vw, 330px);
-  color: #808080;
-  background-color: white;
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  padding: 25px 30px;
-  border-radius: 8px;
-  font-size: 14px;
-  animation: fadeIn 0.5s;
+  gap: var(--space-4);
+  padding: var(--space-6);
 }
 .login-popup-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: black;
+  gap: var(--space-3);
 }
-.login-popup-title img {
-  width: 16px;
+.login-popup-title h2 {
+  font-size: var(--text-xl);
+}
+.login-popup-sub {
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
   cursor: pointer;
 }
-.login-popup-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.icon-btn:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
-.login-popup-inputs input {
-  outline: none;
-  border: 1px solid #c9c9c9;
-  padding: 10px;
-  border-radius: 4px;
+.login-popup .field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
-.login-popup-container button {
-  border: none;
-  padding: 10px;
-  border-radius: 4px;
-  color: white;
-  background-color: rgb(8, 82, 41);
-  font-size: 15px;
-  cursor: pointer;
+.login-popup .field input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 400;
+  font-size: var(--text-base);
+  background: var(--color-bg);
+}
+.login-popup .field input:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary-soft);
+}
+.login-popup .field small {
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 .login-popup-condition {
   display: flex;
-  align-items: start;
-  gap: 8px;
-  margin-top: -15px;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
 }
 .login-popup-condition input {
-  margin-top: 5px;
+  margin-top: 3px;
+  accent-color: var(--color-primary);
 }
-.login-popup p span {
-  color: rgb(8, 82, 41);
-  font-weight: 500;
+.login-popup-error {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+.login-popup .btn-primary {
+  width: 100%;
+}
+.login-popup-switch {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.login-popup-switch button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
   cursor: pointer;
+}
+.login-popup-switch button:hover {
+  text-decoration: underline;
 }
