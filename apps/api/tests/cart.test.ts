@@ -59,3 +59,19 @@ describe("cart", () => {
     expect(res.body.cartData).toEqual({ [plant._id.toString()]: 1 });
   });
 });
+
+describe("set quantity", () => {
+  it("sets a quantity directly and removes the item at 0", async () => {
+    const { token, user } = await loginAs();
+    const plant = await createPlant();
+    const itemId = plant._id.toString();
+    const set = (quantity: number) =>
+      request(app).post("/api/v1/cart/set").set(bearer(token)).send({ itemId, quantity });
+    expect((await set(4)).status).toBe(200);
+    expect((await cartOf(user._id))[itemId]).toBe(4);
+    await set(0);
+    expect(await cartOf(user._id)).toEqual({});
+    expect((await set(101)).status).toBe(400);
+    expect((await set(-1)).status).toBe(400);
+  });
+});

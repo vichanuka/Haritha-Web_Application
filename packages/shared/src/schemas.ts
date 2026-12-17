@@ -31,6 +31,12 @@ export const cartItemSchema = z.object({
   itemId: objectId,
 });
 
+/** Sets an item's quantity directly; 0 removes it */
+export const setCartItemSchema = z.object({
+  itemId: objectId,
+  quantity: z.number().int().min(0, "Invalid quantity").max(100, "Invalid quantity"),
+});
+
 // ---- orders ----
 export const addressSchema = z.object({
   firstName: shortText("your first name", 60),
@@ -88,6 +94,7 @@ export const removePlantSchema = z.object({
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CartItemInput = z.infer<typeof cartItemSchema>;
+export type SetCartItemInput = z.infer<typeof setCartItemSchema>;
 export type Address = z.infer<typeof addressSchema>;
 export type SavedAddressInput = z.infer<typeof savedAddressSchema>;
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
