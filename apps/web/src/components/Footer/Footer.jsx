@@ -72,13 +72,6 @@ const Footer = () => {
           </ul>
         </div>
       </div>
-      <p className="footer-credits">
-        {STORE.photoCredits.map((c) => (
-          <span key={c.what}>
-            {c.what}: <a href={c.source}>{c.author}</a>, <a href={c.licenseUrl}>{c.license}</a>.
-          </span>
-        ))}
-      </p>
       <p className="footer-copyright">
         © {year} {STORE.legalName}. All rights reserved.
       </p>

@@ -148,3 +148,13 @@
     gap: var(--space-5);
   }
 }
+
+/* Licence credit for photos that need one */
+.photo-credit {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.photo-credit a {
+  text-decoration: underline;
+}

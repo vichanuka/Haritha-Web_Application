@@ -1,5 +1,4 @@
 // Shop details shown on the storefront (footer, contact links).
-// The email below is a PLACEHOLDER: replace it with the shop's real address before going live.
 export const STORE = {
   name: "Haritha Eco Plants",
   legalName: "Haritha Eco Plants (Pvt) Ltd",
@@ -11,10 +10,13 @@ export const STORE = {
   location: "Moratuwa, Sri Lanka",
   /** Social profile URLs; leave empty to hide an icon */
   social: { facebook: "", twitter: "", linkedin: "" },
-  /** Credits required by the licences of photos used in the shop */
+  /**
+   * Credits required by the licences of photos used in the shop. Each is shown
+   * under the photo on the plant page of plants whose image is listed.
+   */
   photoCredits: [
     {
-      what: "Gotukola photo",
+      images: ["seed-plant_5.png", "seed-plant_27.png"],
       author: "Steffen Bauer (SaatPilot)",
       source:
         "https://commons.wikimedia.org/wiki/File:Centella_asiatica_(gotu_kola),_creeping_gotu_kola_with_rounded_leaves_spreading_over_the_soil_(SaatPilot).jpg",

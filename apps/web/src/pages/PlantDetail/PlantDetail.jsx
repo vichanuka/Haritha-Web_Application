@@ -4,6 +4,7 @@ import "./PlantDetail.css";
 import { StoreContext } from "../../context/StoreContext";
 import { formatLKR } from "../../lib/format";
 import { stockInfo } from "../../lib/stock";
+import { STORE } from "../../config/store";
 import Icon from "../../components/Icon/Icon";
 import PlantItem from "../../components/PlantItem/PlantItem";
 
@@ -27,6 +28,7 @@ const PlantDetail = () => {
   const plant = plant_list.find((p) => p.slug === slug || p._id === slug);
   const quantity = plant ? cartItems[plant._id] || 0 : 0;
   const { soldOut, max, note } = stockInfo(plant?.stock);
+  const credit = STORE.photoCredits.find((c) => plant && c.images.includes(plant.image));
   const related = plant
     ? plant_list.filter((p) => p.category === plant.category && p._id !== plant._id).slice(0, 4)
     : [];
@@ -78,9 +80,15 @@ const PlantDetail = () => {
       </nav>
 
       <div className="plant-detail-main">
-        <div className="plant-detail-gallery">
+        <figure className="plant-detail-gallery">
           <img src={`${url}/images/${plant.image}`} alt={plant.name} />
-        </div>
+          {credit && (
+            <figcaption className="photo-credit">
+              Photo: <a href={credit.source}>{credit.author}</a>,{" "}
+              <a href={credit.licenseUrl}>{credit.license}</a>
+            </figcaption>
+          )}
+        </figure>
 
         <div className="plant-detail-info">
           <p className="plant-detail-category">{shortName(plant.category)}</p>
