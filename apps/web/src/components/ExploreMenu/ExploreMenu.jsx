@@ -4,8 +4,14 @@ import { menu_list } from "../../assets/assets";
 import { StoreContext } from "../../context/StoreContext";
 import Icon from "../Icon/Icon";
 
-// Photos for the categories we ship with; a new category added later shows a leaf icon.
-const IMAGES = Object.fromEntries(menu_list.map((m) => [m.menu_name, m.menu_image]));
+// Photos for the categories we ship with, keyed by slug (kept when a category
+// is renamed); a category added later shows a leaf icon.
+const slugify = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+const IMAGES = Object.fromEntries(menu_list.map((m) => [slugify(m.menu_name), m.menu_image]));
 
 // Category names end in "(Local)" in the data; the short label reads better on a chip
 const shortName = (name) => name.replace(/\s*\(Local\)\s*$/, "");
@@ -35,8 +41,8 @@ const ExploreMenu = ({ category, setCategory }) => {
               onClick={() => setCategory(selected ? "All" : item.name)}
             >
               <span className="explore-menu-image">
-                {IMAGES[item.name] ? (
-                  <img src={IMAGES[item.name]} alt="" loading="lazy" />
+                {IMAGES[item.slug] ? (
+                  <img src={IMAGES[item.slug]} alt="" loading="lazy" />
                 ) : (
                   <Icon name="leaf" size={32} />
                 )}
