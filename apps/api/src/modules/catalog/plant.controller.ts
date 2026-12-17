@@ -23,8 +23,8 @@ export const addPlant: RequestHandler = async (req, res) => {
     res.status(400).json({ success: false, message: "Please choose an image" });
     return;
   }
-  await plants.createPlant(req.body, req.file);
-  res.status(201).json({ success: true, message: "Plant Added" });
+  const data = await plants.createPlant(req.body, req.file);
+  res.status(201).json({ success: true, message: "Plant Added", data });
 };
 
 /** Admin only. */

@@ -62,6 +62,31 @@ describe("plants", () => {
     for (const p of plants) fs.unlinkSync(path.join("uploads", p.image));
   });
 
+  it("takes an optional stock and returns the new plant", async () => {
+    const { token } = await loginAs("admin");
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    const add = (stock: string) =>
+      request(app)
+        .post("/api/v1/plant/add")
+        .set(bearer(token))
+        .field("name", "Rose")
+        .field("description", "Red")
+        .field("price", "450")
+        .field("category", "Flowering Plants")
+        .field("stock", stock)
+        .attach("image", png, { filename: "r.png", contentType: "image/png" });
+    const counted = await add("7");
+    expect(counted.status).toBe(201);
+    expect(counted.body.data).toMatchObject({ name: "Rose", stock: 7, slug: "rose" });
+    const untracked = await add("");
+    expect(untracked.body.data.stock).toBeNull();
+    expect((await add("-2")).status).toBe(400);
+    for (const p of await PlantModel.find()) fs.unlinkSync(path.join("uploads", p.image));
+  });
+
   it("hides inactive plants from the list and from checkout", async () => {
     const { token } = await loginAs();
     await createPlant({ name: "Shown" });

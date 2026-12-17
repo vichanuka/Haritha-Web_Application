@@ -86,8 +86,22 @@ const price = z.coerce
   .positive("Price must be greater than 0")
   .max(1_000_000, "Price is too high");
 
+const stock = z
+  .number("Stock must be a number")
+  .int("Stock must be a whole number")
+  .min(0, "Stock cannot be negative")
+  .max(100_000, "Stock is too high");
+
 // Sent as multipart form data, so every value arrives as a string.
-export const addPlantSchema = z.object({ ...plantFields, price });
+export const addPlantSchema = z.object({
+  ...plantFields,
+  price,
+  /** Optional: empty or missing = stock is not tracked */
+  stock: z.preprocess(
+    (v) => (v === "" || v === undefined ? undefined : Number(v)),
+    stock.optional(),
+  ),
+});
 
 /** Admin edit of a plant (JSON). Only the fields sent are changed. */
 export const updatePlantSchema = z
@@ -95,12 +109,7 @@ export const updatePlantSchema = z
     ...plantFields,
     price,
     /** null = stock is not tracked */
-    stock: z
-      .number()
-      .int("Stock must be a whole number")
-      .min(0, "Stock cannot be negative")
-      .max(100_000, "Stock is too high")
-      .nullable(),
+    stock: stock.nullable(),
     isActive: z.boolean(),
   })
   .partial();
