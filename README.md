@@ -46,13 +46,19 @@ The admin panel only accepts accounts with the `admin` role:
 
 ## Running locally
 
-Run each in its own terminal:
+```bash
+npm run dev          # all three at once, output labelled [api] [web] [admin]; Ctrl+C stops all
+```
+
+Or one per terminal:
 
 ```bash
 npm run dev:api     # API, restarts on changes
 npm run dev:web     # storefront
 npm run dev:admin   # admin panel
 ```
+
+`npm start` is different: it only starts the **built** API (production). See [Deploying](#deploying).
 
 The dev ports are fixed: the API only accepts browser calls from the origins in `CORS_ORIGINS`.
 
