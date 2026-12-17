@@ -17,6 +17,8 @@ const LoginPopup = ({ setShowLogin }) => {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
+    // Start in the first field rather than on the close button
+    dialog?.querySelector("input")?.focus();
   }, []);
 
   const close = () => setShowLogin(false);
