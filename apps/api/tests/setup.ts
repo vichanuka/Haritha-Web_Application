@@ -44,12 +44,16 @@ beforeAll(async () => {
     await mongoose.disconnect();
     throw new Error(`Refusing to run tests on database "${dbName}": its name must end in "_test".`);
   }
+  // Start empty, even if something else left data in the test database
+  await clearDatabase();
 });
 
-afterEach(async () => {
+const clearDatabase = async () => {
   const collections = await mongoose.connection.db!.collections();
   await Promise.all(collections.map((c) => c.deleteMany({})));
-});
+};
+
+afterEach(clearDatabase);
 
 afterAll(async () => {
   await mongoose.disconnect();
