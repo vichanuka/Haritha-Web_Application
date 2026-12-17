@@ -35,7 +35,7 @@ jobs:
 
       # The API tests use an in-memory MongoDB (no TEST_MONGO_URI in CI);
       # cache its binary so it is downloaded only once.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/mongodb-binaries
           key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
