@@ -12,6 +12,10 @@ const StoreContextProvider = (props) => {
   // false until we know whether the visitor is logged in (avoids redirecting too early)
   const [authReady, setAuthReady] = useState(false);
   const [plant_list, setPlantList] = useState([]);
+  const [categories, setCategories] = useState([]);
+  // true while the plant list is loading; error message if it could not be loaded
+  const [plantsLoading, setPlantsLoading] = useState(true);
+  const [plantsError, setPlantsError] = useState("");
 
   const addToCart = async (itemId) => {
     setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
@@ -42,8 +46,26 @@ const StoreContextProvider = (props) => {
   };
 
   const fetchPlantList = async () => {
-    const response = await api.get("/plant/list");
-    if (response.data.success) setPlantList(response.data.data);
+    setPlantsLoading(true);
+    setPlantsError("");
+    try {
+      const response = await api.get("/plant/list");
+      if (response.data.success) setPlantList(response.data.data);
+      else setPlantsError(response.data.message || "Could not load the plants.");
+    } catch {
+      setPlantsError("Could not reach the shop. Check your connection and try again.");
+    } finally {
+      setPlantsLoading(false);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await api.get("/category/list");
+      if (response.data.success) setCategories(response.data.data);
+    } catch {
+      // Not fatal: the shop still works without the category row
+    }
   };
 
   const loadCartData = async () => {
@@ -77,7 +99,7 @@ const StoreContextProvider = (props) => {
 
     async function loadData() {
       try {
-        await fetchPlantList();
+        await Promise.all([fetchPlantList(), fetchCategories()]);
         // The refresh cookie (if any) tells us whether the visitor is logged in.
         const session = await refreshSession();
         if (session) {
@@ -97,6 +119,10 @@ const StoreContextProvider = (props) => {
 
   const contextValue = {
     plant_list,
+    plantsLoading,
+    plantsError,
+    reloadPlants: fetchPlantList,
+    categories,
     cartItems,
     setCartItems,
     addToCart,
