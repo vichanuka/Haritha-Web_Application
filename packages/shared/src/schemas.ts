@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ORDER_STATUSES, PLANT_CATEGORIES } from "./constants.js";
+import { ORDER_STATUSES } from "./constants.js";
 
 // Request body rules for every endpoint. Fields not listed are dropped.
 // The same rules can be used in forms on the storefront and admin panel.
@@ -75,16 +75,44 @@ export const updateStatusSchema = z.object({
 });
 
 // ---- plants ----
-// Sent as multipart form data, so every value arrives as a string.
-export const addPlantSchema = z.object({
+const plantFields = {
   name: shortText("the plant name"),
   description: shortText("a description", 1000),
-  price: z.coerce
-    .number("Price must be a number")
-    .positive("Price must be greater than 0")
-    .max(1_000_000, "Price is too high"),
-  category: z.enum(PLANT_CATEGORIES, "Invalid category"),
+  // the API checks that the category exists
+  category: shortText("a category", 60),
+};
+const price = z.coerce
+  .number("Price must be a number")
+  .positive("Price must be greater than 0")
+  .max(1_000_000, "Price is too high");
+
+// Sent as multipart form data, so every value arrives as a string.
+export const addPlantSchema = z.object({ ...plantFields, price });
+
+/** Admin edit of a plant (JSON). Only the fields sent are changed. */
+export const updatePlantSchema = z
+  .object({
+    ...plantFields,
+    price,
+    /** null = stock is not tracked */
+    stock: z
+      .number()
+      .int("Stock must be a whole number")
+      .min(0, "Stock cannot be negative")
+      .max(100_000, "Stock is too high")
+      .nullable(),
+    isActive: z.boolean(),
+  })
+  .partial();
+
+// ---- categories ----
+export const categoryInputSchema = z.object({
+  name: shortText("the category name", 60),
+  sortOrder: z.number().int().min(0).max(1000).optional(),
+  isActive: z.boolean().optional(),
 });
+
+export const updateCategorySchema = categoryInputSchema.partial();
 
 export const removePlantSchema = z.object({
   id: objectId,
@@ -101,3 +129,6 @@ export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 export type AddPlantInput = z.infer<typeof addPlantSchema>;
 export type RemovePlantInput = z.infer<typeof removePlantSchema>;
+export type UpdatePlantInput = z.infer<typeof updatePlantSchema>;
+export type CategoryInput = z.infer<typeof categoryInputSchema>;
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;

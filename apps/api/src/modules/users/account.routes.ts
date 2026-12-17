@@ -1,8 +1,8 @@
 import { Router, type Request } from "express";
 import { z } from "zod";
-import { objectId, savedAddressSchema } from "@haritha/shared/schemas";
-import { HttpError } from "../../core/errors.js";
+import { savedAddressSchema } from "@haritha/shared/schemas";
 import { validate } from "../../core/middleware/validate.js";
+import { idParam } from "../../core/params.js";
 import { requireAuth } from "../auth/auth.middleware.js";
 import * as addresses from "./address.service.js";
 
@@ -11,11 +11,7 @@ export const accountRouter = Router();
 accountRouter.use(requireAuth);
 
 const userId = (req: Request): string => req.user!.id;
-const addressId = (req: Request): string => {
-  const parsed = objectId.safeParse(req.params.id);
-  if (!parsed.success) throw new HttpError(400, "Invalid id");
-  return parsed.data;
-};
+const addressId = idParam;
 
 accountRouter.get("/addresses", async (req, res) => {
   res.json({ success: true, data: await addresses.listAddresses(userId(req)) });

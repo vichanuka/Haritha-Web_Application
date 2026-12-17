@@ -1,10 +1,10 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import fs from "fs";
 import path from "path";
 import request from "supertest";
 import app from "../src/app.js";
 import { PlantModel as plantModel } from "../src/modules/catalog/plant.model.js";
-import { loginAs, bearer } from "./helpers.js";
+import { loginAs, bearer, createCategories } from "./helpers.js";
 
 // A real 1x1 PNG
 const PNG = Buffer.from(
@@ -14,6 +14,10 @@ const PNG = Buffer.from(
 
 const uploadsBefore = new Set(fs.existsSync("uploads") ? fs.readdirSync("uploads") : []);
 const newUploads = () => fs.readdirSync("uploads").filter((f) => !uploadsBefore.has(f));
+
+beforeEach(async () => {
+  await createCategories();
+});
 
 afterEach(() => {
   for (const f of newUploads()) fs.unlinkSync(path.join("uploads", f));

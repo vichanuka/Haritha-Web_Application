@@ -1,9 +1,17 @@
 import bcrypt from "bcrypt";
 import request from "supertest";
-import type { UserRole } from "@haritha/shared/constants";
+import { PLANT_CATEGORIES, type UserRole } from "@haritha/shared/constants";
 import app from "../src/app.js";
 import { UserModel as userModel } from "../src/modules/users/user.model.js";
 import { PlantModel as plantModel, type Plant } from "../src/modules/catalog/plant.model.js";
+import { CategoryModel } from "../src/modules/catalog/category.model.js";
+import { slugify } from "../src/core/slug.js";
+
+/** The standard categories (new plants must use an existing one) */
+export const createCategories = () =>
+  CategoryModel.create(
+    PLANT_CATEGORIES.map((name, sortOrder) => ({ name, slug: slugify(name), sortOrder })),
+  );
 
 export const PASSWORD = "correct-horse-battery";
 

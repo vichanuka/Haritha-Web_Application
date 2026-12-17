@@ -1,16 +1,22 @@
 import fs from "fs";
 import path from "path";
-import type { AddPlantInput } from "@haritha/shared";
+import type { AddPlantInput, UpdatePlantInput } from "@haritha/shared";
+import { HttpError } from "../../core/errors.js";
 import { UPLOADS_DIR } from "../../core/middleware/upload.js";
 import { uniqueSlug } from "../../core/slug.js";
+import { assertCategoryExists } from "./category.service.js";
 import { ACTIVE, PlantModel } from "./plant.model.js";
 
 /** Plants on sale (hidden plants are left out). */
 export const listPlants = () => PlantModel.find(ACTIVE);
 
+/** Admin: every plant, hidden ones included, newest first. */
+export const listAllPlants = () => PlantModel.find().sort({ createdAt: -1, _id: -1 }).lean();
+
 /** Saves a plant whose image is already in uploads/. Deletes the image if saving fails. */
 export const createPlant = async (input: AddPlantInput, imageFile: Express.Multer.File) => {
   try {
+    await assertCategoryExists(input.category);
     const slug = await uniqueSlug(input.name, (slug) => PlantModel.exists({ slug }));
     return await PlantModel.create({
       ...input,
@@ -22,6 +28,18 @@ export const createPlant = async (input: AddPlantInput, imageFile: Express.Multe
     fs.unlink(imageFile.path, () => {});
     throw error;
   }
+};
+
+/** Admin edit. The slug is kept when the name changes, so links stay valid. */
+export const updatePlant = async (id: string, input: UpdatePlantInput) => {
+  if (input.category) await assertCategoryExists(input.category);
+  const plant = await PlantModel.findByIdAndUpdate(
+    id,
+    { $set: input },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
+  if (!plant) throw new HttpError(404, "Plant not found");
+  return plant;
 };
 
 /** Deletes the plant and its image. Returns false if there was no such plant. */

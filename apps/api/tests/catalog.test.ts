@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { slugify } from "../src/core/slug.js";
@@ -6,7 +6,7 @@ import fs from "fs";
 import path from "path";
 import { CategoryModel } from "../src/modules/catalog/category.model.js";
 import { PlantModel } from "../src/modules/catalog/plant.model.js";
-import { address, bearer, createPlant, loginAs } from "./helpers.js";
+import { address, bearer, createCategories, createPlant, loginAs } from "./helpers.js";
 
 describe("slugify", () => {
   it("makes url-safe slugs", () => {
@@ -33,6 +33,10 @@ describe("categories", () => {
 });
 
 describe("plants", () => {
+  beforeEach(async () => {
+    await createCategories();
+  });
+
   it("gives a new plant a unique slug and its image list", async () => {
     const { token } = await loginAs("admin");
     const png = Buffer.from(

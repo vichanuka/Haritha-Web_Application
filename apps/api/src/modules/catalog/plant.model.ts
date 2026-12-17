@@ -1,5 +1,4 @@
 import mongoose, { Schema, type Model } from "mongoose";
-import type { PlantCategory } from "@haritha/shared/constants";
 
 export interface Plant {
   name: string;
@@ -13,7 +12,7 @@ export interface Plant {
   /** All images, main image first (file names under uploads/) */
   images: string[];
   /** Category name (see the categories collection) */
-  category: PlantCategory;
+  category: string;
   /** Units in stock; null = stock is not tracked yet */
   stock: number | null;
   /** Hidden plants are not listed and cannot be ordered */

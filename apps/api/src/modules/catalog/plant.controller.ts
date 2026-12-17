@@ -1,8 +1,20 @@
 import type { RequestHandler } from "express";
+import { idParam } from "../../core/params.js";
 import * as plants from "./plant.service.js";
 
 export const listPlant: RequestHandler = async (_req, res) => {
   res.json({ success: true, data: await plants.listPlants() });
+};
+
+/** Admin only: every plant, hidden ones included. */
+export const listAllPlants: RequestHandler = async (_req, res) => {
+  res.json({ success: true, data: await plants.listAllPlants() });
+};
+
+/** Admin only. */
+export const updatePlant: RequestHandler = async (req, res) => {
+  const data = await plants.updatePlant(idParam(req), req.body);
+  res.json({ success: true, message: "Plant updated", data });
 };
 
 /** Admin only; the body and image are validated by middleware. */
