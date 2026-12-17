@@ -171,7 +171,10 @@ const Add = () => {
                 onChange={onChange}
                 placeholder="Not tracked"
               />
-              <small>Optional. Leave empty to sell without counting stock.</small>
+              <small>
+                Optional. Goes down by itself when an order is paid; leave empty to sell without
+                counting stock.
+              </small>
             </label>
           </div>
 

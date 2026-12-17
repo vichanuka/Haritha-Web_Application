@@ -13,6 +13,7 @@ const NAV = [
   { to: "/plants", label: "Plants", icon: "leaf" },
   { to: "/add", label: "Add plant", icon: "plus" },
   { to: "/categories", label: "Categories", icon: "tag" },
+  { to: "/settings", label: "Settings", icon: "settings" },
 ];
 
 /** Sidebar navigation around every admin page */

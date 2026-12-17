@@ -116,7 +116,9 @@ const EditPlantDialog = ({ plant, categories, onClose, onSaved }) => {
               onChange={onChange}
               placeholder="Not tracked"
             />
-            <small>Leave empty to sell without counting stock.</small>
+            <small>
+              Goes down by itself when an order is paid. Leave empty to sell without counting stock.
+            </small>
           </label>
           <div className="field">
             <span>Visibility</span>

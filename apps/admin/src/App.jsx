@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import Login from "./pages/Login/Login";
 import Orders from "./pages/Orders/Orders";
 import Plants from "./pages/Plants/Plants";
+import Settings from "./pages/Settings/Settings";
 
 const App = () => {
   const { user, ready } = useAuth();
@@ -32,6 +33,7 @@ const App = () => {
             <Route path="/plants" element={<Plants />} />
             <Route path="/add" element={<Add />} />
             <Route path="/categories" element={<Categories />} />
+            <Route path="/settings" element={<Settings />} />
             {/* old address of the plant list */}
             <Route path="/list" element={<Navigate to="/plants" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
