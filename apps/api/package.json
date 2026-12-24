@@ -27,7 +27,7 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^9.13.5",
+    "mongoose": "^9.13.6",
     "multer": "^2.0.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
